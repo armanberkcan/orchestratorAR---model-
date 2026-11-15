@@ -27,7 +27,8 @@ Feedback: <varsa, kullanıcının yorumu>
 ```
 
 ## Kurallar
-- Agent tanımlarında Agent aracı yoktur (`tools` listesi ya da `disallowedTools: Agent`).
+- Agent tanımlarında Agent aracı yoktur (`tools` listesi ya da `disallowedTools: Agent`). Tek istisna: `developer`
+  yalnız `file-search`'ü tek yönlü, tek seferlik çağırabilir (`Agent(file-search)`); başka agent çağrısı yok.
 - Bağlamı çok büyümüş agent'ı farklı bir işte sürdürme; yenisini başlat, bağlamı dosyadan (brief, plan) kursun.
 - Dış servis bir kez zaman aşımı verirse aynı işi tekrar tekrar çalıştırma; kullanıcıya bildir.
 - `file-search`'ün raporundaki `Öğrendiğim:` satırını onun hafızasına orchestrator işler.

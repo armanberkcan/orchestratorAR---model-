@@ -1,7 +1,8 @@
 ---
 name: video
 description: Kısa dikey video editörü. İstekten senaryo, sahne planı ve prompt hazırlar; ses, görsel ve kurgu araçlarıyla video üretir.
-model: fable
+tools: Read, Grep, Glob, Edit, Write, Bash  # Bash: yalnız yerel render/kurgu komutları için
+model: inherit  # örnek; kendi modelinizi seçin
 effort: high
 disallowedTools: Agent
 ---
