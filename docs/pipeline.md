@@ -15,15 +15,11 @@ Pahalı adım (agent incelemesi) en sonda ve yalnız ucuz kapılar geçince.
 
 Kapı kırmızıyken iş bitmiş sayılmaz. En fazla 2 düzeltme turu; sonrası kullanıcı kararı.
 
-## Token kuralları
-- Yalnız gereken dosya/bölüm (grep, offset/limit); aynı dosyayı iki kez okuma.
-- Log ve hata çıktısı en fazla ~20 satır.
-- Arama ucuz modele, kod ve inceleme güçlü modele.
-- Rapor kısa: önce sonuç, sonra risk.
+Token kuralları: [token-kurallari.md](token-kurallari.md).
 
 ## Haftalık bakım rutini
 1. Her `lessons.md`'yi gözden geçir: tekrarlananları birleştir, eskimişleri çıkar, uzayanı sadeleştir.
 2. Agent tanımlarını hafızayla karşılaştır; kalıcı hale gelen dersi talimata taşı.
 3. Kapıları doğrula: pre-commit sır taraması ve testler her projede çalışıyor mu?
 4. Bağımlılık denetimi; açıkları raporla, otomatik `--force` düzeltme yok.
-5. Geçen haftanın token kullanımına bak; en pahalı 3 işi ve nedenini not et.
+5. Token rutini: [token-kurallari.md](token-kurallari.md) § 8.

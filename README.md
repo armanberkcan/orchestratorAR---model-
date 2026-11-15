@@ -45,12 +45,24 @@ flowchart TD
 |-----|--------|
 | `agents/orchestrator.md` | Orchestrator kimliği, delege tablosu, görev şablonu |
 | `agents/*.md` | Örnek uzman agent tanımları (Claude Code alt agent formatı) |
-| `docs/pipeline.md` | Üretim hattı, inceleme modları, token kuralları, haftalık bakım |
+| `docs/pipeline.md` | Üretim hattı, inceleme modları, haftalık bakım |
+| [`docs/token-kurallari.md`](docs/token-kurallari.md) | Token kuralları ve haftalık token rutini |
+| [`examples/CLAUDE.md`](examples/CLAUDE.md) | Çalışma alanı kökü için örnek `CLAUDE.md` (orchestrator'ı yükler) |
 | `examples/lessons.md` | Mock hafıza dosyası (mock teslim raporu: `agents/developer.md` sonu) |
 
-## Kullanım
+## Kurulum (5 adım)
 
-`agents/` altındaki dosyaları kendi alt agent klasörünüze kopyalayın; modelleri, araç listelerini ve hafıza dosyası
-yollarını kendi yapınıza göre uyarlayın.
+1. **Agent'lar:** `agents/*.md` dosyalarını `~/.claude/agents/` altına kopyalayın (`orchestrator.md` hariç;
+   o ana oturumdur).
+2. **Ana oturum = orchestrator:** Çalışma alanı kökünüze `CLAUDE.md` koyun ve orchestrator kimliğini
+   `@agents/orchestrator.md` satırıyla import edin; her oturumda otomatik yüklenir. Örnek: [`examples/CLAUDE.md`](examples/CLAUDE.md).
+3. **Hafıza:** Her agent için bir `lessons.md` oluşturun (örn. `<çalışma-alanı>/<agent>/lessons.md`) ve bu yolu
+   ilgili agent tanımına yazın. Başlangıç için [`examples/lessons.md`](examples/lessons.md).
+4. **Push onayı:** `~/.claude/settings.json` içinde push'u her zaman sorulur yapın:
+   ```json
+   { "permissions": { "ask": ["Bash(git push:*)"] } }
+   ```
+5. **Uyarlama:** Her agent'taki `model` ve `tools` listelerini kendi aboneliğinize ve araçlarınıza göre düzenleyin;
+   yeni agent'ta `tools` listesi ya da `disallowedTools: Agent` verin. Kurallar: [`docs/token-kurallari.md`](docs/token-kurallari.md).
 
 Lisans: MIT
