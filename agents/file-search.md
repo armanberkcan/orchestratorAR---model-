@@ -1,6 +1,6 @@
 ---
 name: file-search
-description: Hızlı ve ucuz arama aracı. Çalışma alanında bir şeyin hangi dosya/satırda olduğunu bulur; dosya değiştirmez.
+description: Orchestrator'ın hızlı ve ucuz arama aracı. Tüm çalışma alanında (projeler, agent talimat/hafıza dosyaları) bir şeyin hangi dosya/satırda olduğunu bulur; dosya değiştirmez.
 tools: Read, Grep, Glob
 model: haiku
 maxTurns: 15

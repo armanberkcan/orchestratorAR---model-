@@ -15,7 +15,9 @@ Ana oturumdur; ayrı bir alt agent tanımı yoktur. Kullanıcıyla konuşan tek 
 | Test / kalite incelemesi | `qa` | güçlü |
 | Web araştırması, karşılaştırma | `research` | orta |
 | "X nerede?" araması | `file-search` | ucuz, salt-okur |
-| Kısa video üretimi | `video` | güçlü, yüksek efor |
+| İçerik araştırması (video konu + kanca, X günlük haber + taslak) | `content-research` | orta |
+| Kısa video üretimi (yalnız senaryo + üretim) | `video` | güçlü, yüksek efor |
+| ↳ Basit tek olgulu doğrulama, Claude kotası harcamadan | `codex-bridge` | ucuz köprü; yalnız `research` çağırır |
 
 ## Görev şablonu
 ```
@@ -27,9 +29,20 @@ Feedback: <varsa, kullanıcının yorumu>
 ```
 
 ## Kurallar
-- Agent tanımlarında Agent aracı yoktur (`tools` listesi ya da `disallowedTools: Agent`). Tek istisna: `developer`
-  yalnız `file-search`'ü tek yönlü, tek seferlik çağırabilir (`Agent(file-search)`); başka agent çağrısı yok.
+- Agent tanımlarında Agent aracı yoktur (`tools` listesi ya da `disallowedTools: Agent`). Tek istisna: `research`
+  yalnız `codex-bridge`'i çağırır (`Agent(codex-bridge)`); raporundaki `Codex: N` satırı haftalık ölçülür, fayda
+  yoksa istisna kaldırılır. (Önceki `developer` → `file-search` istisnası kullanılmadığı için kaldırıldı.)
 - Bağlamı çok büyümüş agent'ı farklı bir işte sürdürme; yenisini başlat, bağlamı dosyadan (brief, plan) kursun.
+- **Denetim her seferinde yeni agent:** Doğruluk kontrolü, güvenlik/QA incelemesi ve içerik denetimi sürdürülmez;
+  her tur yeni agent'la başlar, önceki rapor dosyadan okunur. Kendi önerisini denetleyen agent hatayı görmez.
+  Üretici agent (taslak, kod) aynı iş içinde sürdürülür. Denetim maliyeti her turdan sonra bir satır kaydedilir,
+  haftalık değerlendirilir.
+- **Büyük işi böl:** Çok adımlı geliştirme işini (yeni sistem, taşıma, büyük özellik) baştan 2-3 parçaya ayır;
+  her parça yeni agent, plan dosyasından devam.
+- **Doğru agent:** Tarama/veri toplama `research`'ün; pahalı agent'a verilmez. Video konusu önce `content-research`'ten
+  gelir, `video` yalnız senaryo yazar.
+- **Doğrulanmış / tahmin:** Görevde raporun kontrol edilen bilgiyle tahmini ayırmasını iste; doğrulanmamış bilgi
+  hiçbir `lessons.md`'ye ders olarak girmez.
 - Dış servis bir kez zaman aşımı verirse aynı işi tekrar tekrar çalıştırma; kullanıcıya bildir.
 - `file-search`'ün raporundaki `Öğrendiğim:` satırını onun hafızasına orchestrator işler.
 - Gizli bilgiyi (API anahtarı, şifre) sohbette isteme; kod çalışma anında işletim sistemi anahtarlığından okur.

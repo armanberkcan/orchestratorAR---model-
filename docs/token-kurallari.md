@@ -3,7 +3,7 @@
 Amaç: aynı işi daha az token'la yapmak. Tasarruf **model düşürerek değil, verimlilikle** sağlanır.
 
 ## 1. Asıl maliyet uzun ana oturum
-- Ölçümde token'ın ~%96'sı ana oturumda harcandı; çoğu her turda önbellekten tekrar okunan bağlamdı.
+- Ölçümde token'ın büyük çoğunluğu ana oturumda harcandı; çoğu her turda önbellekten tekrar okunan bağlamdı.
 - Konu değişince yeni oturum açın ya da `/compact` kullanın. Süreklilik hafıza dosyalarından
   (`lessons.md`, brief, plan) gelir, uzun sohbet geçmişinden değil.
 
@@ -19,17 +19,21 @@ Amaç: aynı işi daha az token'la yapmak. Tasarruf **model düşürerek değil,
 ## 3. Agent'ı sürdür ya da yenisini başlat
 - Biten agent'ı yeni işte `SendMessage` ile sürdürün; bağlamı zaten yüklü.
 - Bağlamı ~80K token'ı geçtiyse ve yeni iş farklıysa yenisini başlatın; bağlamı dosyadan (brief/plan) kursun.
+- **İstisna, denetim:** İnceleme/doğruluk kontrolü sürdürülmez, her tur yeni agent; önceki rapor dosyadan okunur.
+  Maliyetini kaydedin; haftalık bakın, fayda yoksa karar geri alınabilir.
+- **Büyük işi bölün:** Çok adımlı işi 2-3 parçaya ayırın; tek agent'ta biriken bağlam her turda yeniden okunur.
 
 ## 4. Dış servis hatasında ısrar yok
 - Dış servis bir kez busy/zaman aşımı verirse tekrar denemeyin; işi kullanıcı servisin sitesinden yapsın.
-- Örnek: tekrar denemelerle geçen bir denemede ~270K token harcandı, çıktı sıfır.
+- Örnek: tekrar denemelerle geçen bir denemede yüz binlerce token harcandı, çıktı sıfır.
 
 ## 5. Ucuz işi ucuz agent'a
-- Tarama ve veri toplama salt-okur, ucuz modelli agent'a (`file-search`).
+- "X nerede?" araması salt-okur, ucuz modelli agent'a (`file-search`); web taraması `research`'e, pahalı agent'a değil.
+- Tek olgulu basit doğrulama `codex-bridge` ile başka bir aboneliğin kotasına taşınabilir (sonuç tek kaynak sayılır).
 - Tarayıcıda ekran görüntüsü yerine sayfa metnini okuyun.
 
 ## 6. Agent'lar birbirini çağırmaz
-- Zinciri orchestrator yürütür. Tek istisna: `developer` → `file-search` (tek yönlü, tek seferlik).
+- Zinciri orchestrator yürütür. Tek istisna: `research` → `codex-bridge` (kullanımı raporda sayılır, haftalık ölçülür).
 - Yeni agent tanımında `tools` listesi verin ya da `disallowedTools: Agent` ekleyin.
 
 ## 7. Okuma ve rapor

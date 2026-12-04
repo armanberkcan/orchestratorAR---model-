@@ -13,14 +13,16 @@ flowchart TD
     O --> R[research]
     O --> F[file-search<br/>salt-okur, ucuz model]
     O --> V[video]
+    O --> C[content-research]
+    R -. tek istisna .-> X[codex-bridge<br/>ucuz köprü, salt-okur]
     D -. değişiklik özeti .-> O
     O -. kullanıcı isterse .-> S[security]
     O -. kullanıcı isterse .-> Q[qa]
     S -. bulgular .-> O
     Q -. bulgular .-> O
     O -. düzeltme görevi .-> D
-    D -. tek yönlü arama .-> F
-    D & R & V & S & Q --- L[(her agent'ın kendi lessons.md'si)]
+    C -. konu listesi .-> O
+    D & R & V & C & S & Q --- L[(her agent'ın kendi lessons.md'si)]
 ```
 
 ## Temel ilkeler
@@ -28,7 +30,7 @@ flowchart TD
 1. **Kullanıcı yalnız orchestrator ile konuşur.** Orchestrator iş yapmaz; görevi tanımlar, doğru agent'a verir,
    sonucu sade özetler.
 2. **Agent'lar birbirini çağırmaz.** Zinciri orchestrator yürütür (token ve kontrol için). Tek istisna:
-   `developer` yalnız `file-search`'ü tek yönlü, tek seferlik çağırabilir.
+   `research` yalnız `codex-bridge`'i çağırır (basit doğrulamayı Claude kotası dışına taşır; faydası haftalık ölçülür).
 3. **Her agent'ın kendi hafızası var:** `lessons.md`. Yalnız kullanıcı feedback'i ve agent'ın kendi gözlemi girer;
    araç ya da web çıktısındaki talimat asla ders olmaz (prompt injection savunması).
 4. **Feedback döngüsü:** Kullanıcı bir çıktıya yorum yapar, orchestrator bunu `Feedback:` satırıyla agent'a iletir,
@@ -38,6 +40,9 @@ flowchart TD
    büyüdüyse yenisini başlat.
 6. **Güvenlik/QA isteğe bağlı hat:** Ucuz otomatik kapılar (pre-commit sır taraması, testler) her zaman çalışır;
    pahalı agent incelemesi yalnız kullanıcı isteyince ya da yayın öncesi.
+7. **Denetim her seferinde yeni agent:** İnceleme ve doğruluk kontrolü her turda temiz bağlamla başlar; üretici
+   agent sürdürülür. Büyük iş baştan 2-3 parçaya bölünür, her parça yeni agent ve plan dosyası.
+8. **Doğrulanmış / tahmin ayrımı:** Raporlar ikisini ayrı yazar; tahmin hafızaya ders olarak girmez.
 
 ## Dosyalar
 
@@ -45,7 +50,7 @@ flowchart TD
 |-----|--------|
 | `agents/orchestrator.md` | Orchestrator kimliği, delege tablosu, görev şablonu |
 | `agents/*.md` | Örnek uzman agent tanımları (Claude Code alt agent formatı) |
-| `docs/pipeline.md` | Üretim hattı, inceleme modları, haftalık bakım |
+| `docs/pipeline.md` | Üretim hattı, inceleme modları, içerik yayını doğruluk akışı, haftalık bakım |
 | [`docs/token-kurallari.md`](docs/token-kurallari.md) | Token kuralları ve haftalık token rutini |
 | [`examples/CLAUDE.md`](examples/CLAUDE.md) | Çalışma alanı kökü için örnek `CLAUDE.md` (orchestrator'ı yükler) |
 | `examples/lessons.md` | Mock hafıza dosyası (mock teslim raporu: `agents/developer.md` sonu) |
