@@ -22,7 +22,7 @@ flowchart TD
     Q -. bulgular .-> O
     O -. düzeltme görevi .-> D
     C -. konu listesi .-> O
-    D & R & V & C & S & Q --- L[(her agent'ın kendi lessons.md'si)]
+    D & R & V & C & S & Q --- L[(her agent'ın kendi lessons.md + skills/)]
 ```
 
 ## Temel ilkeler
@@ -43,6 +43,13 @@ flowchart TD
 7. **Denetim her seferinde yeni agent:** İnceleme ve doğruluk kontrolü her turda temiz bağlamla başlar; üretici
    agent sürdürülür. Büyük iş baştan 2-3 parçaya bölünür, her parça yeni agent ve plan dosyası.
 8. **Doğrulanmış / tahmin ayrımı:** Raporlar ikisini ayrı yazar; tahmin hafızaya ders olarak girmez.
+9. **Kendi kendine öğrenme, onay sonradan:** Agent ders ve tekrar eden iş tarifini (`skills/*.md`; şablon: `Son kontrol`
+   + Ne zaman / Adımlar / Tuzaklar / Doğrulama) onaysız yazar; kontrol git geçmişi ve haftalık denetimle yapılır.
+   `lessons.md` ~40 satırı geçmez, dolunca birleştirilir; belirsiz satır `[?]` ile işaretlenir. Hook, settings, izin,
+   güvenlik kuralı, agent tanımı ve push/yayın agent'ın kendi değiştiremeyeceği sınırdır.
+   Fikir [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) (MIT) skill/hafıza yaklaşımından; kod alınmadı.
+10. **Haftalık kontrol ayrı dosyada:** Adımlar yalnız kontrol günü okunur, her oturum daha az bağlam taşır. Kullanıcıya
+    yalnız `[?]` satırlar, yeni skill'ler ve yasak alana dokunulan yerler gösterilir.
 
 ## Dosyalar
 
@@ -50,10 +57,12 @@ flowchart TD
 |-----|--------|
 | `agents/orchestrator.md` | Orchestrator kimliği, delege tablosu, görev şablonu |
 | `agents/*.md` | Örnek uzman agent tanımları (Claude Code alt agent formatı) |
-| `docs/pipeline.md` | Üretim hattı, inceleme modları, içerik yayını doğruluk akışı, haftalık bakım |
+| `docs/pipeline.md` | Üretim hattı, inceleme modları, içerik yayını doğruluk akışı |
+| [`docs/haftalik-kontrol.md`](docs/haftalik-kontrol.md) | Haftalık kontrol adımları (yalnız kontrol günü okunur) |
 | [`docs/token-kurallari.md`](docs/token-kurallari.md) | Token kuralları ve haftalık token rutini |
 | [`examples/CLAUDE.md`](examples/CLAUDE.md) | Çalışma alanı kökü için örnek `CLAUDE.md` (orchestrator'ı yükler) |
 | `examples/lessons.md` | Mock hafıza dosyası (mock teslim raporu: `agents/developer.md` sonu) |
+| [`examples/skill.md`](examples/skill.md) | Mock iş tarifi (skill) şablonu |
 
 ## Kurulum (5 adım)
 
@@ -62,7 +71,9 @@ flowchart TD
 2. **Ana oturum = orchestrator:** Çalışma alanı kökünüze `CLAUDE.md` koyun ve orchestrator kimliğini
    `@agents/orchestrator.md` satırıyla import edin; her oturumda otomatik yüklenir. Örnek: [`examples/CLAUDE.md`](examples/CLAUDE.md).
 3. **Hafıza:** Her agent için bir `lessons.md` oluşturun (örn. `<çalışma-alanı>/<agent>/lessons.md`) ve bu yolu
-   ilgili agent tanımına yazın. Başlangıç için [`examples/lessons.md`](examples/lessons.md).
+   ilgili agent tanımına yazın; tekrar eden iş tarifleri aynı klasörde `skills/` altına girer. Hafıza klasörlerini
+   git deposu yapın (onaysız öğrenmenin geri alınabilirliği buna dayanır). Başlangıç:
+   [`examples/lessons.md`](examples/lessons.md), [`examples/skill.md`](examples/skill.md).
 4. **Push onayı:** `~/.claude/settings.json` içinde push'u her zaman sorulur yapın:
    ```json
    { "permissions": { "ask": ["Bash(git push:*)"] } }

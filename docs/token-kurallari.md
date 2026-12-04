@@ -42,6 +42,4 @@ Amaç: aynı işi daha az token'la yapmak. Tasarruf **model düşürerek değil,
 - Rapor kısa: önce sonuç, sonra risk.
 
 ## 8. Haftalık rutin
-1. Token kullanım özetine bakın; en pahalı agent'ı bulun.
-2. O agent için somut bir değişiklik önerin (görev şablonu, araç listesi, okuma kuralı); kullanıcı onaylarsa uygulayın.
-3. Deneme amaçlı izin/ayar değişikliklerini önce/sonra ölçün; kullanım düşmediyse geri alın.
+Her oturumda yüklenmesin diye ayrı dosyada: [haftalik-kontrol.md](haftalik-kontrol.md) (madde 4).

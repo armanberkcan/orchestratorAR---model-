@@ -11,7 +11,7 @@ Pahalı adım (agent incelemesi) en sonda ve yalnız ucuz kapılar geçince.
 | 5 | İnceleme (yalnız kullanıcı isteyince) | HIZLI-BİRLEŞİK (tek `qa`) | TAM: `security` + `qa` paralel |
 | 6 | Birleştirme | - | Kapılar ve inceleme geçince merge |
 | 7 | Yayın | - | Önce TAM + kullanıcı onayı, sürüm etiketi + geri dönüş notu |
-| 8 | Öğrenme | Gerekirse `lessons.md`'ye tek satır | Aynı |
+| 8 | Öğrenme (onaysız, sonradan kontrol) | Gerekirse `lessons.md`'ye tek satır | Aynı; tekrar eden işte `skills/` tarifi |
 
 Kapı kırmızıyken iş bitmiş sayılmaz. En fazla 2 düzeltme turu; sonrası kullanıcı kararı.
 Her inceleme turu yeni agent'la başlar (önceki bulgular dosyadan okunur). Çok adımlı iş 2-3 parçaya bölünür.
@@ -26,9 +26,5 @@ Her inceleme turu yeni agent'la başlar (önceki bulgular dosyadan okunur). Çok
 
 Token kuralları: [token-kurallari.md](token-kurallari.md).
 
-## Haftalık bakım rutini
-1. Her `lessons.md`'yi gözden geçir: tekrarlananları birleştir, eskimişleri çıkar, uzayanı sadeleştir.
-2. Agent tanımlarını hafızayla karşılaştır; kalıcı hale gelen dersi talimata taşı.
-3. Kapıları doğrula: pre-commit sır taraması ve testler her projede çalışıyor mu?
-4. Bağımlılık denetimi; açıkları raporla, otomatik `--force` düzeltme yok.
-5. Token rutini: [token-kurallari.md](token-kurallari.md) § 8.
+## Haftalık bakım
+Ayrı dosyada, yalnız kontrol günü okunur: [haftalik-kontrol.md](haftalik-kontrol.md).
