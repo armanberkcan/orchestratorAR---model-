@@ -1,7 +1,10 @@
 # Haftalık kontrol
 
+Kural: öğrenme (ders/skill yazma) onaysız, sonradan denetlenir; silme/hafıza temizliği ve token/ayar değişikliği
+kullanıcı onaylı.
+
 Yalnız kontrol günü okunur; her oturumda yüklenmez (bağlam küçük kalır). Tetik: orchestrator hafızasındaki
-`Son kontrol: <tarih>` satırından 7+ gün geçtiyse oturum başında kullanıcıya hatırlatılır.
+`Son kontrol: <tarih>` satırından (`<çalışma-alanı>/orchestrator/lessons.md`) 7+ gün geçtiyse oturum başında kullanıcıya hatırlatılır.
 
 1. **Ders denetimi:** Agent klasörlerinin git deposunda son kontrolden beri eklenenlere `git diff` ile bakılır.
    Kullanıcıya yalnız şunlar gösterilir: `[?]` işaretli satırlar, yeni `skills/*.md` adları ve yasak alana

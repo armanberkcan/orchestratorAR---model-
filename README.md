@@ -22,7 +22,7 @@ flowchart TD
     Q -. bulgular .-> O
     O -. düzeltme görevi .-> D
     C -. konu listesi .-> O
-    D & R & V & C & S & Q --- L[(her agent'ın kendi lessons.md + skills/)]
+    D & R & V & C & S & Q & F --- L[(her agent'ın kendi lessons.md + skills/)]
 ```
 
 ## Temel ilkeler
@@ -43,13 +43,16 @@ flowchart TD
 7. **Denetim her seferinde yeni agent:** İnceleme ve doğruluk kontrolü her turda temiz bağlamla başlar; üretici
    agent sürdürülür. Büyük iş baştan 2-3 parçaya bölünür, her parça yeni agent ve plan dosyası.
 8. **Doğrulanmış / tahmin ayrımı:** Raporlar ikisini ayrı yazar; tahmin hafızaya ders olarak girmez.
-9. **Kendi kendine öğrenme, onay sonradan:** Agent ders ve tekrar eden iş tarifini (`skills/*.md`; şablon: `Son kontrol`
-   + Ne zaman / Adımlar / Tuzaklar / Doğrulama) onaysız yazar; kontrol git geçmişi ve haftalık denetimle yapılır.
-   `lessons.md` ~40 satırı geçmez, dolunca birleştirilir; belirsiz satır `[?]` ile işaretlenir. Hook, settings, izin,
-   güvenlik kuralı, agent tanımı ve push/yayın agent'ın kendi değiştiremeyeceği sınırdır.
+9. **Kendi kendine öğrenme, onay sonradan:** Dosya yazabilen agent ders ve tekrar eden iş tarifini (`skills/*.md`;
+   şablon: `Son kontrol` + Ne zaman / Adımlar / Tuzaklar / Doğrulama) onaysız yazar; kontrol git geçmişi ve haftalık
+   denetimle yapılır. Örnekte tam kural `agents/developer.md`'de; yazabilen diğer agent'lara aynı madde kopyalanır.
+   Salt-okur agent'lar (`security`, `file-search`) `Öğrendiğim:` satırı verir, orchestrator işler. `lessons.md` ~40
+   satırı geçmez, dolunca agent kendi satırlarını birleştirir; belirsiz satır `[?]` ile işaretlenir. Hook, settings,
+   izin, güvenlik kuralı, agent tanımı ve push/yayın agent'ın kendi değiştiremeyeceği sınırdır.
    Fikir [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) (MIT) skill/hafıza yaklaşımından; kod alınmadı.
-10. **Haftalık kontrol ayrı dosyada:** Adımlar yalnız kontrol günü okunur, her oturum daha az bağlam taşır. Kullanıcıya
-    yalnız `[?]` satırlar, yeni skill'ler ve yasak alana dokunulan yerler gösterilir.
+10. **Haftalık kontrol ayrı dosyada:** Adımlar yalnız kontrol günü okunur, her oturum daha az bağlam taşır.
+    Tek kural: öğrenme (ders/skill yazma) onaysız; silme/hafıza temizliği ve token/ayar değişikliği kullanıcı onaylı.
+    Ders denetiminde kullanıcıya yalnız `[?]` satırlar, yeni skill'ler ve yasak alana dokunulan yerler gösterilir.
 
 ## Dosyalar
 
@@ -68,8 +71,9 @@ flowchart TD
 
 1. **Agent'lar:** `agents/*.md` dosyalarını `~/.claude/agents/` altına kopyalayın (`orchestrator.md` hariç;
    o ana oturumdur).
-2. **Ana oturum = orchestrator:** Çalışma alanı kökünüze `CLAUDE.md` koyun ve orchestrator kimliğini
-   `@agents/orchestrator.md` satırıyla import edin; her oturumda otomatik yüklenir. Örnek: [`examples/CLAUDE.md`](examples/CLAUDE.md).
+2. **Ana oturum = orchestrator:** Bu deponun `agents/` ve `docs/` klasörlerini çalışma alanı kökünüze kopyalayın
+   (`CLAUDE.md` içindeki `@agents/...` ve `@docs/...` import'ları bu yollara bakar). Köke `CLAUDE.md` koyun ve
+   orchestrator kimliğini `@agents/orchestrator.md` satırıyla import edin; her oturumda otomatik yüklenir. Örnek: [`examples/CLAUDE.md`](examples/CLAUDE.md).
 3. **Hafıza:** Her agent için bir `lessons.md` oluşturun (örn. `<çalışma-alanı>/<agent>/lessons.md`) ve bu yolu
    ilgili agent tanımına yazın; tekrar eden iş tarifleri aynı klasörde `skills/` altına girer. Hafıza klasörlerini
    git deposu yapın (onaysız öğrenmenin geri alınabilirliği buna dayanır). Başlangıç:
