@@ -33,7 +33,8 @@ Amaç: aynı işi daha az token'la yapmak. Tasarruf **model düşürerek değil,
 - Tarayıcıda ekran görüntüsü yerine sayfa metnini okuyun.
 
 ## 6. Agent'lar birbirini çağırmaz
-- Zinciri orchestrator yürütür. Tek istisna: `research` → `codex-bridge` (kullanımı raporda sayılır, haftalık ölçülür).
+- Zinciri orchestrator yürütür. İki istisna: `research` → `codex-bridge` (kullanımı raporda sayılır, haftalık ölçülür)
+  ve `content-research` → `research` yalnız `[DENETİM]` (maliyeti hook kaydeder).
 - Yeni agent tanımında `tools` listesi verin ya da `disallowedTools: Agent` ekleyin.
 
 ## 7. Okuma ve rapor

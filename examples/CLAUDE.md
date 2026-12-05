@@ -7,7 +7,10 @@ Bu oturumun ana agent'ı orchestrator'dır. Kimlik ve kurallar:
 
 ## Klasörler
 - `agents/` : agent tanımlarının kaynağı (kopyası `~/.claude/agents/` altında)
+- `docs/ortak-kurallar.md` : tüm agent'ların ortak kuralları (tek kaynak; agent tanımları buraya bağlanır)
 - `<agent>/lessons.md` : her agent'ın kendi hafızası
+- `orchestrator/` : `lessons.md` (Son kontrol), `changelog.md`, `audit-cost.md`, `codex-notlari.md`
+- `hooks/` : silme engeli, oturum hatırlatma, denetim maliyet kaydı (`.claude/settings.json`'dan bağlanır)
 - `projects/<ad>/` : proje klasörleri
 
 ## Kısa kurallar

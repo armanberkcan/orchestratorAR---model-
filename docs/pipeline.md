@@ -18,11 +18,13 @@ Her inceleme turu yeni agent'la başlar (önceki bulgular dosyadan okunur). Çok
 
 ## İçerik yayını (X gönderisi vb.)
 1. `content-research` taslağı yazar (kaynaklı, karakter sayısı betikle ölçülmüş).
-2. **Doğruluk kontrolü:** Yeni bir `research` agent'ı taslağı kaynaklara ve gerçek yapıya karşı denetler, raporu
-   dosyaya yazar: her madde Hazır / Düzelt.
-3. Düzeltme taslak agent'ında yapılır; sonraki kontrol turu yine yeni agent'la, "Hazır" çıkana kadar.
+2. **Doğruluk kontrolü:** `content-research` teslimden önce kendisi `research`'ü `[DENETİM]` etiketiyle çağırır; yeni
+   `research` agent'ı taslağı kaynaklara karşı denetler, raporu `<ad>-denetim.md`'ye yazar: doğru / düzelt / çürük.
+   Orchestrator aracı olmaz; maliyeti `hooks/audit_log.py` kaydeder.
+3. Düzeltme taslak agent'ında yapılır; sonraki kontrol turu yine yeni `[DENETİM]` çağrısıyla (en fazla 2 tur).
 4. Görsellerde dosya yolu, iç agent adı, kurum/kişi bilgisi yok; panolarda tahmin değil yalnız ölçülen sayı.
 5. Yayın yalnız kullanıcı onayıyla; kontrolsüz yayın yok.
+6. Yayın sonrası sayılar (24 s / 72 s) `research` tarafından tarayıcıda salt-okur alınır; kullanıcıya sorulmaz.
 
 Token kuralları: [token-kurallari.md](token-kurallari.md).
 
