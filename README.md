@@ -1,75 +1,75 @@
 # agent-harness
 
-**A copy-and-adapt template for running a small team of Claude Code sub-agents behind one orchestrator, with memory, guardrail hooks and a token budget built in.**
+**Tek bir orkestratörün arkasında küçük bir Claude Code alt ajan ekibi çalıştırmak için kopyalayıp uyarlayabileceğiniz bir şablon; hafıza, koruma hook'ları ve token bütçesi hazır gelir.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-sub--agents-8A63D2)
 ![Hooks: Python stdlib](https://img.shields.io/badge/hooks-python%20stdlib-3776AB)
 ![Status: mock template](https://img.shields.io/badge/content-mock-lightgrey)
 
-> Everything here is **mock**: no real project, person or data. The point is the structure.
-> Agent definitions and docs are written in Turkish; this README is in English.
+> Buradaki her şey **mock**: gerçek proje, kişi ya da veri yok. Asıl amaç yapıyı göstermek.
+> Ajan tanımları ve dokümanlar da Türkçe.
 
-## Why
+## Neden
 
-- **One door, many specialists.** You talk to a single orchestrator; it briefs the right agent and summarizes the result. Agents never call each other except two measured exceptions.
-- **Tokens are the first constraint.** Short task briefs, read-only cheap models for search, fresh context for every review, and a weekly routine that measures where tokens go.
-- **Agents learn, you audit later.** Each agent keeps its own `lessons.md` and `skills/` recipes, writes them without asking, and you review the git diff once a week. Instructions found in web pages or tool output never become lessons.
-- **Rules enforced by code, not just prose.** Hooks catch common permanent-delete patterns, log review cost automatically and remind you when the weekly check is due.
+- **Tek kapı, çok uzman.** Yalnızca tek bir orkestratörle konuşursunuz; o doğru ajana görevi kısaca tarif eder ve sonucu özetler. Ölçülü iki istisna dışında ajanlar birbirini çağırmaz.
+- **İlk kısıt token.** Kısa görev tarifleri, arama için salt okunur ucuz modeller, her denetimde temiz bağlam ve token'ların nereye gittiğini ölçen haftalık bir rutin.
+- **Ajanlar öğrenir, siz sonra denetlersiniz.** Her ajan kendi `lessons.md` dosyasını ve `skills/` tariflerini tutar, bunları onay beklemeden yazar; siz de git diff'ini haftada bir gözden geçirirsiniz. Web sayfalarında ya da araç çıktısında bulunan talimatlar asla derse dönüşmez.
+- **Kurallar yalnız metinle değil, kodla uygulanır.** Hook'lar yaygın kalıcı silme kalıplarını yakalar, denetim maliyetini otomatik kaydeder ve haftalık kontrol zamanı geldiğinde hatırlatır.
 
-## Architecture
+## Mimari
 
 ```mermaid
 flowchart TD
-    U[User] --> O[Orchestrator<br/>main session]
+    U[Kullanıcı] --> O[Orkestratör<br/>ana oturum]
     O --> D[developer]
     O --> R[research]
-    O --> F[file-search<br/>read-only, cheap model]
+    O --> F[file-search<br/>salt okunur, ucuz model]
     O --> V[video]
     O --> C[content-research]
-    R -. simple fact checks .-> X[codex-bridge<br/>read-only, other quota]
-    C -.->|"[DENETİM] fact-check"| R
-    D -. change summary .-> O
-    O -. on request .-> S[security]
-    O -. on request .-> Q[qa]
-    S & Q -. findings .-> O
-    O -. fix task .-> D
-    H{{hooks: block delete,<br/>audit-cost log, session reminder}} -.-> O
-    I[(codex inbox)] -.-> O
-    D & R & V & C & S & Q & F --- L[(per-agent lessons.md + skills/<br/>shared rules: ortak-kurallar.md)]
+    R -. basit doğrulamalar .-> X[codex-bridge<br/>salt okunur, ayrı kota]
+    C -.->|"[DENETİM] doğruluk kontrolü"| R
+    D -. değişiklik özeti .-> O
+    O -. istek üzerine .-> S[security]
+    O -. istek üzerine .-> Q[qa]
+    S & Q -. bulgular .-> O
+    O -. düzeltme görevi .-> D
+    H{{hook'lar: silme engeli,<br/>denetim maliyeti kaydı, oturum hatırlatıcı}} -.-> O
+    I[(codex gelen kutusu)] -.-> O
+    D & R & V & C & S & Q & F --- L[(ajan başına lessons.md + skills/<br/>ortak kurallar: ortak-kurallar.md)]
 ```
 
-## Principles
+## İlkeler
 
-| # | Principle | In one line |
-|---|-----------|-------------|
-| 1 | Single entry point | Only the orchestrator talks to you; it delegates, never does the work itself. |
-| 2 | No agent-to-agent calls | Two exceptions: `research` → `codex-bridge`, `content-research` → `research` (`[DENETİM]` audits only). |
-| 3 | Fresh reviewer every round | Security, QA and fact-check runs start with clean context; a hook logs their cost. |
-| 4 | Self-learning, audited later | Lessons and skill recipes are written without approval; reviewed weekly via git. |
-| 5 | No poisoned lessons | Only user feedback and verified observations; external instructions are reported, never followed. |
-| 6 | Hard limits | Hooks, settings, permissions, security rules, agent definitions and push/publish change only with user approval. |
-| 7 | Single source + changelog | Shared rules live in one file; dates and reasons go to a changelog that is not loaded every session. |
-| 8 | Cheap gates first | Secret scan and tests always run; expensive agent reviews only on request or before release. |
-| 9 | Weekly check on Monday | A session hook reminds you; `/haftalik` runs the checklist. |
-| 10 | Read-only social stats | Post metrics are read from the browser by `research`, never asked from the user. |
+| # | İlke | Tek satırda |
+|---|------|-------------|
+| 1 | Tek giriş noktası | Sizinle yalnız orkestratör konuşur; işi devreder, kendisi yapmaz. |
+| 2 | Ajandan ajana çağrı yok | İki istisna: `research` → `codex-bridge`, `content-research` → `research` (yalnız `[DENETİM]` kontrolleri). |
+| 3 | Her turda temiz denetçi | Güvenlik, QA ve doğruluk kontrolleri temiz bağlamla başlar; maliyetlerini bir hook kaydeder. |
+| 4 | Kendi kendine öğrenme, sonradan denetim | Dersler ve skill tarifleri onaysız yazılır; git üzerinden haftalık gözden geçirilir. |
+| 5 | Zehirli ders yok | Yalnız kullanıcı geri bildirimi ve doğrulanmış gözlemler; dış talimatlar raporlanır, asla uygulanmaz. |
+| 6 | Kesin sınırlar | Hook'lar, ayarlar, izinler, güvenlik kuralları, ajan tanımları ve push/yayın yalnız kullanıcı onayıyla değişir. |
+| 7 | Tek kaynak + changelog | Ortak kurallar tek dosyada durur; tarih ve gerekçeler her oturumda yüklenmeyen bir changelog'a yazılır. |
+| 8 | Önce ucuz kapılar | Gizli bilgi taraması ve testler her zaman çalışır; pahalı ajan denetimleri yalnız istek üzerine ya da yayın öncesinde. |
+| 9 | Haftalık kontrol Pazartesi | Bir oturum hook'u hatırlatır; `/haftalik` kontrol listesini çalıştırır. |
+| 10 | Salt okunur sosyal istatistik | Gönderi metriklerini `research` tarayıcıdan okur, kullanıcıdan asla istenmez. |
 
-Full rationale: [`docs/ilkeler.md`](docs/ilkeler.md).
+Gerekçelerin tamamı: [`docs/ilkeler.md`](docs/ilkeler.md).
 
-## Quick Start
+## Hızlı başlangıç
 
-Requires [Claude Code](https://docs.claude.com/en/docs/claude-code) and Python 3 (hooks use the standard library only).
+[Claude Code](https://docs.claude.com/en/docs/claude-code) ve Python 3 gerekir (hook'lar yalnız standart kütüphaneyi kullanır).
 
-1. **Clone the template next to your workspace.**
+1. **Şablonu çalışma alanınızın yanına klonlayın.**
    ```bash
    git clone https://github.com/armanberkcan/agent-harness.git agent-harness
    ```
-2. **Install the sub-agents** (all except `orchestrator.md`, which is the main session).
+2. **Alt ajanları kurun** (ana oturum olan `orchestrator.md` hariç hepsi).
    ```bash
    mkdir -p ~/.claude/agents
    find agent-harness/agents -name '*.md' ! -name orchestrator.md -exec cp {} ~/.claude/agents/ \;
    ```
-3. **Set up the workspace root** (`$WS` = your workspace folder). `CLAUDE.md` imports `agents/` and `docs/` from here.
+3. **Çalışma alanı kökünü hazırlayın** (`$WS` = çalışma alanı klasörünüz). `CLAUDE.md`, `agents/` ve `docs/` klasörlerini buradan içe aktarır.
    ```bash
    WS=~/my-workspace
    mkdir -p "$WS/orchestrator" "$WS/.claude/commands"
@@ -79,33 +79,33 @@ Requires [Claude Code](https://docs.claude.com/en/docs/claude-code) and Python 3
    cp agent-harness/examples/{changelog,audit-cost,codex-notlari}.md "$WS/orchestrator/"
    echo "Son kontrol: $(date +%F)" > "$WS/orchestrator/lessons.md"
    ```
-4. **Enable hooks and push approval.** Merge [`examples/settings.json`](examples/settings.json) into `$WS/.claude/settings.json`, then run the hook tests:
+4. **Hook'ları ve push onayını etkinleştirin.** [`examples/settings.json`](examples/settings.json) dosyasını `$WS/.claude/settings.json` ile birleştirin, ardından hook testlerini çalıştırın:
    ```bash
    python3 "$WS/hooks/test_hooks.py"
    ```
-5. **Give each agent a memory.** Create `$WS/<agent>/lessons.md` (start from [`examples/lessons.md`](examples/lessons.md)), point the agent definition at it, and `git init` the workspace so unapproved learning stays reversible.
-6. **Adapt** `model` and `tools` in each agent to your plan. New agents get an explicit `tools` list or `disallowedTools: Agent`.
+5. **Her ajana bir hafıza verin.** `$WS/<agent>/lessons.md` dosyasını oluşturun ([`examples/lessons.md`](examples/lessons.md) ile başlayabilirsiniz), ajan tanımını bu dosyaya yönlendirin ve onaysız öğrenmenin geri alınabilir kalması için çalışma alanında `git init` çalıştırın.
+6. **Uyarlayın:** Her ajandaki `model` ve `tools` alanlarını planınıza göre ayarlayın. Yeni ajanlara açık bir `tools` listesi ya da `disallowedTools: Agent` verin.
 
-Windows: use Git Bash for the commands above, or replace `python3` with `py -3` in `settings.json`.
-Check that `python3` on your PATH is a real interpreter (`python3 --version`); on Windows it may be the Microsoft Store alias, which silently does nothing and leaves the hooks inactive.
+Windows: Yukarıdaki komutlar için Git Bash kullanın ya da `settings.json` içinde `python3` yerine `py -3` yazın.
+PATH'teki `python3`'ün gerçek bir yorumlayıcı olduğunu kontrol edin (`python3 --version`); Windows'ta bu, Microsoft Store kısayolu olabilir: sessizce hiçbir şey yapmaz ve hook'lar devre dışı kalır.
 
-## Repository layout
+## Depo yapısı
 
-| Path | Contents |
-|------|----------|
-| `agents/` | Orchestrator identity + 8 sub-agent definitions (Claude Code format) |
-| `docs/ortak-kurallar.md` | Shared rules for every agent: learning, poisoned lessons, delete-to-trash, token use |
-| `docs/pipeline.md` | Build pipeline, review modes, content fact-check flow |
-| `docs/haftalik-kontrol.md` | Weekly check steps (read only on check day) |
-| `docs/token-kurallari.md` | Token rules |
-| `docs/ilkeler.md` | Principles in full |
+| Yol | İçerik |
+|-----|--------|
+| `agents/` | Orkestratör kimliği + 8 alt ajan tanımı (Claude Code biçiminde) |
+| `docs/ortak-kurallar.md` | Tüm ajanlar için ortak kurallar: öğrenme, zehirli ders, çöp kutusuna silme, token kullanımı |
+| `docs/pipeline.md` | Üretim hattı, denetim modları, içerik doğruluk kontrolü akışı |
+| `docs/haftalik-kontrol.md` | Haftalık kontrol adımları (yalnız kontrol günü okunur) |
+| `docs/token-kurallari.md` | Token kuralları |
+| `docs/ilkeler.md` | İlkelerin tam hali |
 | `hooks/` | `block_delete.py`, `audit_log.py`, `session_reminder.py` + `test_hooks.py` |
-| `examples/` | `CLAUDE.md`, `settings.json`, `/haftalik` command, mock `lessons.md`, `skill.md`, `changelog.md`, `audit-cost.md`, `codex-notlari.md` |
+| `examples/` | `CLAUDE.md`, `settings.json`, `/haftalik` komutu, mock `lessons.md`, `skill.md`, `changelog.md`, `audit-cost.md`, `codex-notlari.md` |
 
-The hooks are deliberately small reference versions: they fail open and the delete guard is a guardrail, not a sandbox. Known bypasses of `block_delete.py`: wrapper prefixes (`env`/`command`/`nohup`/`time`/`busybox rm`), `cmd /c del`, deletes inside script one-liners (`python -c` with `shutil.rmtree`, `node -e` with `rmSync`), `rsync --delete`, `git reset --hard`, the `git rm --cached` exception matching `--cached` anywhere in the command, and overwriting files with the Write tool (out of scope). See the comments in each file before relying on them.
+Hook'lar bilerek küçük tutulmuş referans sürümlerdir: hata durumunda engellemeden geçerler (fail open) ve silme koruması bir sandbox değil, bir korkuluktur. `block_delete.py` için bilinen atlatmalar: sarmalayıcı önekler (`env`/`command`/`nohup`/`time`/`busybox rm`), `cmd /c del`, betik tek satırlıkları içindeki silmeler (`shutil.rmtree` ile `python -c`, `rmSync` ile `node -e`), `rsync --delete`, `git reset --hard`, komutun herhangi bir yerinde `--cached` geçmesiyle eşleşen `git rm --cached` istisnası ve Write aracıyla dosyaların üzerine yazılması (kapsam dışı). Bunlara güvenmeden önce her dosyadaki açıklamaları okuyun.
 
-## Credits & license
+## Teşekkür ve lisans
 
-The self-learning memory and skill-recipe idea is inspired by [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) (MIT); no code was copied.
+Kendi kendine öğrenen hafıza ve skill tarifi fikri [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) (MIT) projesinden esinlenmiştir; kod kopyalanmamıştır.
 
-Released under the [MIT License](LICENSE).
+[MIT Lisansı](LICENSE) ile yayımlanmıştır.
