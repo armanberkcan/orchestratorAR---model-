@@ -3,7 +3,10 @@
 Kural: silme = çöp kutusu / Geri Dönüşüm Kutusu; kalıcı silme yok. Ağ yok, dosya yok; yalnız stdin JSON okunur.
 Sade örnek sürüm: komutu kelime düzeyinde tarar, tırnak içini de tarar (yanlış pozitif > kaçırma).
 shortcut: kodlanmış komut (-EncodedCommand), iex/eval ile çalışma anında kurulan metin, takma ad ayrıştırılmaz;
-bu bir korkuluktur, sandbox değil. Ciddi kullanımda tam ayrıştırıcı (heredoc, alt kabuk, bash -c) ve geniş test yazın.
+bu bir korkuluktur, sandbox değil.
+Bilinen atlatmalar: sarmalayıcı önek (env/command/nohup/time/busybox rm), `cmd /c del`, betik tek satırı
+(python -c shutil.rmtree, node -e rmSync), `rsync --delete`, `git reset --hard`; `--cached` istisnası komutun
+herhangi yerinde eşleşir; Write aracıyla üzerine yazma kapsam dışıdır. Ciddi kullanımda tam ayrıştırıcı (heredoc, alt kabuk, bash -c) ve geniş test yazın.
 """
 import json
 import re

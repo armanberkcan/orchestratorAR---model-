@@ -15,7 +15,7 @@
 - **One door, many specialists.** You talk to a single orchestrator; it briefs the right agent and summarizes the result. Agents never call each other except two measured exceptions.
 - **Tokens are the first constraint.** Short task briefs, read-only cheap models for search, fresh context for every review, and a weekly routine that measures where tokens go.
 - **Agents learn, you audit later.** Each agent keeps its own `lessons.md` and `skills/` recipes, writes them without asking, and you review the git diff once a week. Instructions found in web pages or tool output never become lessons.
-- **Rules enforced by code, not just prose.** Hooks block permanent deletes, log review cost automatically and remind you when the weekly check is due.
+- **Rules enforced by code, not just prose.** Hooks catch common permanent-delete patterns, log review cost automatically and remind you when the weekly check is due.
 
 ## Architecture
 
@@ -87,6 +87,7 @@ Requires [Claude Code](https://docs.claude.com/en/docs/claude-code) and Python 3
 6. **Adapt** `model` and `tools` in each agent to your plan. New agents get an explicit `tools` list or `disallowedTools: Agent`.
 
 Windows: use Git Bash for the commands above, or replace `python3` with `py -3` in `settings.json`.
+Check that `python3` on your PATH is a real interpreter (`python3 --version`); on Windows it may be the Microsoft Store alias, which silently does nothing and leaves the hooks inactive.
 
 ## Repository layout
 
@@ -101,7 +102,7 @@ Windows: use Git Bash for the commands above, or replace `python3` with `py -3` 
 | `hooks/` | `block_delete.py`, `audit_log.py`, `session_reminder.py` + `test_hooks.py` |
 | `examples/` | `CLAUDE.md`, `settings.json`, `/haftalik` command, mock `lessons.md`, `skill.md`, `changelog.md`, `audit-cost.md`, `codex-notlari.md` |
 
-The hooks are deliberately small reference versions: they fail open and the delete guard is a guardrail, not a sandbox. See the comments in each file before relying on them.
+The hooks are deliberately small reference versions: they fail open and the delete guard is a guardrail, not a sandbox. Known bypasses of `block_delete.py`: wrapper prefixes (`env`/`command`/`nohup`/`time`/`busybox rm`), `cmd /c del`, deletes inside script one-liners (`python -c` with `shutil.rmtree`, `node -e` with `rmSync`), `rsync --delete`, `git reset --hard`, the `git rm --cached` exception matching `--cached` anywhere in the command, and overwriting files with the Write tool (out of scope). See the comments in each file before relying on them.
 
 ## Credits & license
 
