@@ -62,7 +62,7 @@ Requires [Claude Code](https://docs.claude.com/en/docs/claude-code) and Python 3
 
 1. **Clone the template next to your workspace.**
    ```bash
-   git clone <this-repo-url> agent-harness   # the URL of this GitHub page
+   git clone https://github.com/armanberkcan/agent-harness.git agent-harness
    ```
 2. **Install the sub-agents** (all except `orchestrator.md`, which is the main session).
    ```bash
