@@ -85,6 +85,7 @@ Gerekçelerin tamamı: [`docs/ilkeler.md`](docs/ilkeler.md). Ajan başına araç
    ```bash
    python3 "$WS/hooks/test_hooks.py"
    ```
+   Windows: izin kurallarında mutlak yol `//c/Users/<ad>/calisma-alani/**` biçiminde yazılır; `//C:/...` yazılırsa kural hata vermeden hiç eşleşmez (ör. `.env` reddi sessizce devre dışı kalır).
 5. **Her ajana bir hafıza verin.** `$WS/<agent>/lessons.md` dosyasını oluşturun ([`examples/lessons.md`](examples/lessons.md) ile başlayabilirsiniz), ajan tanımını bu dosyaya yönlendirin ve onaysız öğrenmenin geri alınabilir kalması için çalışma alanında `git init` çalıştırın.
 6. **Uyarlayın:** Her ajandaki `model` ve `tools` alanlarını planınıza göre ayarlayın. Yeni ajanlara açık bir `tools` listesi ya da `disallowedTools: Agent` verin.
 

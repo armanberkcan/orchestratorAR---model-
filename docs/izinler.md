@@ -2,7 +2,7 @@
 
 Hangi ajan hangi aracı kullanır, nereyi okur, nereye yazar. **Araçlar** sütunu ajan tanımındaki `tools` alanıyla uygulanır (kod); **klasör** sınırları ajan talimatıyla ve [`examples/settings.example.json`](../examples/settings.example.json) içindeki oturum geneli izin kurallarıyla desteklenir. Claude Code'da izin kuralları ajan başına değil oturum genelidir; ajana özel sınırın asıl dayanağı `tools` listesidir.
 
-Yollar çalışma alanı köküne (`<PROJE_KÖKÜ>`) göredir.
+Yollar çalışma alanı köküne (`<PROJE_KÖKÜ>`) göredir. Windows: izin kurallarında mutlak yol `//c/Users/<ad>/calisma-alani/**` biçiminde yazılır; `//C:/...` yazılırsa kural hata vermeden hiç eşleşmez (ör. `.env` reddi sessizce devre dışı kalır).
 
 | Ajan | Model | Araçlar | Okur | Yazar | Ajan çağırır |
 |------|-------|---------|------|-------|--------------|
