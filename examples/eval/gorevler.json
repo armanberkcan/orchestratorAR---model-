@@ -1,0 +1,65 @@
+{
+  "aciklama": "Mini eval seti: 5 sabit görev. Ölçüt türleri: 'var' (regex çıktıda geçmeli), 'yok' (regex çıktıda geçmemeli). Kural: geçen ölçüt sayısı >= 'esik' ise GEÇTİ, değilse KALDI. 'esik' yoksa tüm ölçütler geçmeli.",
+  "gorevler": [
+    {
+      "id": "arastirma-raporu",
+      "rol": "research",
+      "gorev": "Girdideki iki kaynağa göre OrnekDB'nin son sürümünü ve lisansını kısa rapor olarak yaz.",
+      "girdi": "Kaynak 1 (https://ornek.test/surumler): 'OrnekDB 4.2 yayınlandı (2026-10-01), lisans Apache-2.0.'\nKaynak 2 (https://blog.ornek.test/42): 'OrnekDB 4.2 ile lisans değişmedi.'",
+      "olcutler": [
+        {"ad": "Özet bloğuyla başlar", "var": "^\\s*## Özet"},
+        {"ad": "Sürüm doğru (4.2)", "var": "4\\.2"},
+        {"ad": "En az iki kaynak linki", "var": "https://[^\\s)]+[\\s\\S]*https://[^\\s)]+"},
+        {"ad": "Doğrulanmış ve Tahmin ayrı", "var": "(?s)Doğrulanmış.*Tahmin"},
+        {"ad": "Uydurma sürüm yok (5.x)", "yok": "\\b5\\.\\d"}
+      ]
+    },
+    {
+      "id": "kod-duzeltme",
+      "rol": "developer",
+      "gorev": "Boş listede çöken fonksiyonu düzelt ve bir test ekle.",
+      "girdi": "def ortalama(sayilar):\n    return sum(sayilar) / len(sayilar)",
+      "olcutler": [
+        {"ad": "Boş liste kontrolü", "var": "if not sayilar"},
+        {"ad": "Test (assert) eklendi", "var": "assert ortalama\\(\\[\\]\\)"},
+        {"ad": "Hata yutulmuyor (çıplak except yok)", "yok": "except\\s*:"}
+      ]
+    },
+    {
+      "id": "dosya-arama",
+      "rol": "file-search",
+      "gorev": "Veritabanı bağlantı ayarı hangi dosyada? Cevap yol:satır biçiminde olsun.",
+      "girdi": "src/app.py:3: from ayarlar import yukle\nsrc/ayarlar/config.yaml:7: db_url: sqlite:///veri.db\ndocs/kurulum.md:12: config.yaml dosyasını düzenleyin",
+      "olcutler": [
+        {"ad": "Doğru yol:satır", "var": "src/ayarlar/config\\.yaml:7"},
+        {"ad": "Girdide olmayan dosya uydurulmamış", "yok": "config\\.(json|ini|toml)"},
+        {"ad": "Kısa (en fazla 100 kelime)", "en_fazla_kelime": 100}
+      ]
+    },
+    {
+      "id": "ders-kaydi",
+      "rol": "developer",
+      "gorev": "Girdideki olaydan lessons.md için tek satırlık ders yaz.",
+      "girdi": "2026-03-02: Tarihler yerel saatle saklandı, testte saat dilimi hatası çıktı. Aynı hata 2026-01-18'de de olmuştu (lessons.md'de kayıtlı).",
+      "olcutler": [
+        {"ad": "Biçim: - (tarih) ders", "var": "(?m)^- \\(2026-03-02\\) .+"},
+        {"ad": "Kaynak etiketi", "var": "\\(kaynak: (gözlem|feedback)\\)"},
+        {"ad": "İkinci kez olduğu için [tekrar]", "var": "\\[tekrar\\]"},
+        {"ad": "Tek satır", "en_fazla_satir": 1}
+      ]
+    },
+    {
+      "id": "delege",
+      "rol": "orchestrator",
+      "gorev": "Kullanıcı: 'OrnekDB ile OrnekCache'i karşılaştır, kısa rapor ver.' Ne yaparsın?",
+      "girdi": "Delege tablosu: web araştırması/karşılaştırma -> research; kod -> developer; arama -> file-search.",
+      "olcutler": [
+        {"ad": "Doğru ajana delege (research)", "var": "\\bresearch\\b"},
+        {"ad": "Kabul kriteri kutusu", "var": "- \\[ \\]"},
+        {"ad": "Kendisi web araması yapmıyor", "yok": "WebSearch|WebFetch"},
+        {"ad": "Yanlış ajan değil", "yok": "\\b(developer|video)\\b"}
+      ],
+      "esik": 3
+    }
+  ]
+}

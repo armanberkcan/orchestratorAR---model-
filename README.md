@@ -104,6 +104,7 @@ PATH'teki `python3`'ün gerçek bir yorumlayıcı olduğunu kontrol edin (`pytho
 | `docs/ilkeler.md` | İlkelerin tam hali |
 | `hooks/` | `block_delete.py`, `audit_log.py`, `session_reminder.py` + `test_hooks.py` |
 | `docs/izinler.md` | İzin tablosu: hangi ajan hangi aracı/klasörü kullanır |
+| `examples/eval/` | Mini eval seti: 5 sabit görev + çıktıyı GEÇTİ/KALDI olarak kontrol eden `eval_kontrol.py` (LLM çağrısı yok) |
 | `examples/` | `CLAUDE.md`, `settings.example.json`, `/haftalik` komutu, mock `lessons.md`, `skill.md`, `changelog.md`, `audit-cost.md`, `codex-notlari.md` |
 
 Hook'lar bilerek küçük tutulmuş referans sürümlerdir: hata durumunda engellemeden geçerler (fail open) ve silme koruması bir sandbox değil, bir korkuluktur. `block_delete.py` için bilinen atlatmalar: sarmalayıcı önekler (`env`/`command`/`nohup`/`time`/`busybox rm`), `cmd /c del`, betik tek satırlıkları içindeki silmeler (`shutil.rmtree` ile `python -c`, `rmSync` ile `node -e`), `rsync --delete`, `git reset --hard`, komutun herhangi bir yerinde `--cached` geçmesiyle eşleşen `git rm --cached` istisnası ve Write aracıyla dosyaların üzerine yazılması (kapsam dışı). Bunlara güvenmeden önce her dosyadaki açıklamaları okuyun.

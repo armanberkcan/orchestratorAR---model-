@@ -2,6 +2,11 @@
 
 Şablonun sürüm geçmişi; en yeni üstte. Ajanların kendi kural geçmişi için örnek: [`examples/changelog.md`](examples/changelog.md).
 
+## Yayımlanmamış
+
+### Eklendi
+- **Mini eval seti:** [`examples/eval/`](examples/eval/) 5 sabit görev (araştırma raporu, kod düzeltme, dosya arama, ders kaydı, delege), sahte girdi, ölçütler ve geçti/kaldı kuralı; `eval_kontrol.py` çıktı dosyasını okuyup görev başına GEÇTİ/KALDI ve toplam yazar (+ `test_eval_kontrol.py`).
+
 ## v1.0.0 (2026-12-06)
 
 İlk etiketli sürüm.
