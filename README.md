@@ -64,7 +64,7 @@ Gerekçelerin tamamı: [`docs/ilkeler.md`](docs/ilkeler.md). Ajan başına araç
 
 1. **Şablonu çalışma alanınızın yanına klonlayın.**
    ```bash
-   git clone https://github.com/armanberkcan/agent-harness.git agent-harness
+   git clone https://github.com/armanberkcan/orchestratorAR---model-.git agent-harness
    ```
 2. **Alt ajanları kurun** (ana oturum olan `orchestrator.md` hariç hepsi).
    ```bash
