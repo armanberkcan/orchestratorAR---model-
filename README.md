@@ -1,6 +1,8 @@
 # agent-harness
 
-**Tek bir orkestratörün arkasında küçük bir Claude Code alt ajan ekibi çalıştırmak için kopyalayıp uyarlayabileceğiniz bir şablon; hafıza, koruma hook'ları ve token bütçesi hazır gelir.**
+**Ne:** Tek bir orkestratörün arkasında küçük bir Claude Code alt ajan ekibi çalıştırmak için kopyalayıp uyarlayabileceğiniz bir şablon; hafıza, koruma hook'ları ve token bütçesi hazır gelir.  
+**Kime:** Claude Code'u günlük kullanan, birden çok işi (kod, araştırma, içerik) tek oturumdan yönetmek isteyen geliştiriciler ve küçük ekipler.  
+**Farkı:** Kurallar yalnız metinde kalmaz; ajan başına açık araç listeleri, izin kuralları ve hook'larla uygulanır, ajanlar onaysız öğrenir ama her şey git'ten haftalık denetlenir.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-sub--agents-8A63D2)
@@ -9,13 +11,6 @@
 
 > Buradaki her şey **mock**: gerçek proje, kişi ya da veri yok. Asıl amaç yapıyı göstermek.
 > Ajan tanımları ve dokümanlar da Türkçe.
-
-## Neden
-
-- **Tek kapı, çok uzman.** Yalnızca tek bir orkestratörle konuşursunuz; o doğru ajana görevi kısaca tarif eder ve sonucu özetler. Ölçülü iki istisna dışında ajanlar birbirini çağırmaz.
-- **İlk kısıt token.** Kısa görev tarifleri, arama için salt okunur ucuz modeller, her denetimde temiz bağlam ve token'ların nereye gittiğini ölçen haftalık bir rutin.
-- **Ajanlar öğrenir, siz sonra denetlersiniz.** Her ajan kendi `lessons.md` dosyasını ve `skills/` tariflerini tutar, bunları onay beklemeden yazar; siz de git diff'ini haftada bir gözden geçirirsiniz. Web sayfalarında ya da araç çıktısında bulunan talimatlar asla derse dönüşmez.
-- **Kurallar yalnız metinle değil, kodla uygulanır.** Hook'lar yaygın kalıcı silme kalıplarını yakalar, denetim maliyetini otomatik kaydeder ve haftalık kontrol zamanı geldiğinde hatırlatır.
 
 ## Mimari
 
@@ -39,6 +34,13 @@ flowchart TD
     D & R & V & C & S & Q & F --- L[(ajan başına lessons.md + skills/<br/>ortak kurallar: ortak-kurallar.md)]
 ```
 
+## Neden
+
+- **Tek kapı, çok uzman.** Yalnızca tek bir orkestratörle konuşursunuz; o doğru ajana görevi kısaca tarif eder ve sonucu özetler. Ölçülü iki istisna dışında ajanlar birbirini çağırmaz.
+- **İlk kısıt token.** Kısa görev tarifleri, arama için salt okunur ucuz modeller, her denetimde temiz bağlam ve token'ların nereye gittiğini ölçen haftalık bir rutin.
+- **Ajanlar öğrenir, siz sonra denetlersiniz.** Her ajan kendi `lessons.md` dosyasını ve `skills/` tariflerini tutar, bunları onay beklemeden yazar; siz de git diff'ini haftada bir gözden geçirirsiniz. Web sayfalarında ya da araç çıktısında bulunan talimatlar asla derse dönüşmez.
+- **Kurallar yalnız metinle değil, kodla uygulanır.** Hook'lar yaygın kalıcı silme kalıplarını yakalar, denetim maliyetini otomatik kaydeder ve haftalık kontrol zamanı geldiğinde hatırlatır.
+
 ## İlkeler
 
 | # | İlke | Tek satırda |
@@ -54,7 +56,7 @@ flowchart TD
 | 9 | Haftalık kontrol Pazartesi | Bir oturum hook'u hatırlatır; `/haftalik` kontrol listesini çalıştırır. |
 | 10 | Salt okunur sosyal istatistik | Gönderi metriklerini `research` tarayıcıdan okur, kullanıcıdan asla istenmez. |
 
-Gerekçelerin tamamı: [`docs/ilkeler.md`](docs/ilkeler.md).
+Gerekçelerin tamamı: [`docs/ilkeler.md`](docs/ilkeler.md). Ajan başına araç ve klasör izinleri: [`docs/izinler.md`](docs/izinler.md).
 
 ## Hızlı başlangıç
 
@@ -79,7 +81,7 @@ Gerekçelerin tamamı: [`docs/ilkeler.md`](docs/ilkeler.md).
    cp agent-harness/examples/{changelog,audit-cost,codex-notlari}.md "$WS/orchestrator/"
    echo "Son kontrol: $(date +%F)" > "$WS/orchestrator/lessons.md"
    ```
-4. **Hook'ları ve push onayını etkinleştirin.** [`examples/settings.json`](examples/settings.json) dosyasını `$WS/.claude/settings.json` ile birleştirin, ardından hook testlerini çalıştırın:
+4. **Hook'ları ve izinleri etkinleştirin.** [`examples/settings.example.json`](examples/settings.example.json) dosyasını (`<PROJE_KÖKÜ>` yer tutucusunu kendi mutlak yolunuzla değiştirerek) `$WS/.claude/settings.json` ile birleştirin, ardından hook testlerini çalıştırın:
    ```bash
    python3 "$WS/hooks/test_hooks.py"
    ```
@@ -100,12 +102,15 @@ PATH'teki `python3`'ün gerçek bir yorumlayıcı olduğunu kontrol edin (`pytho
 | `docs/token-kurallari.md` | Token kuralları |
 | `docs/ilkeler.md` | İlkelerin tam hali |
 | `hooks/` | `block_delete.py`, `audit_log.py`, `session_reminder.py` + `test_hooks.py` |
-| `examples/` | `CLAUDE.md`, `settings.json`, `/haftalik` komutu, mock `lessons.md`, `skill.md`, `changelog.md`, `audit-cost.md`, `codex-notlari.md` |
+| `docs/izinler.md` | İzin tablosu: hangi ajan hangi aracı/klasörü kullanır |
+| `examples/` | `CLAUDE.md`, `settings.example.json`, `/haftalik` komutu, mock `lessons.md`, `skill.md`, `changelog.md`, `audit-cost.md`, `codex-notlari.md` |
 
 Hook'lar bilerek küçük tutulmuş referans sürümlerdir: hata durumunda engellemeden geçerler (fail open) ve silme koruması bir sandbox değil, bir korkuluktur. `block_delete.py` için bilinen atlatmalar: sarmalayıcı önekler (`env`/`command`/`nohup`/`time`/`busybox rm`), `cmd /c del`, betik tek satırlıkları içindeki silmeler (`shutil.rmtree` ile `python -c`, `rmSync` ile `node -e`), `rsync --delete`, `git reset --hard`, komutun herhangi bir yerinde `--cached` geçmesiyle eşleşen `git rm --cached` istisnası ve Write aracıyla dosyaların üzerine yazılması (kapsam dışı). Bunlara güvenmeden önce her dosyadaki açıklamaları okuyun.
 
 ## Teşekkür ve lisans
 
 Kendi kendine öğrenen hafıza ve skill tarifi fikri [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) (MIT) projesinden esinlenmiştir; kod kopyalanmamıştır.
+
+Sürüm geçmişi: [`CHANGELOG.md`](CHANGELOG.md). Katkı: [`CONTRIBUTING.md`](CONTRIBUTING.md). Güvenlik açığı bildirimi: [`SECURITY.md`](SECURITY.md).
 
 [MIT Lisansı](LICENSE) ile yayımlanmıştır.

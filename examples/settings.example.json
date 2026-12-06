@@ -1,0 +1,51 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//<PROJE_KÖKÜ>/**)",
+      "Edit(//<PROJE_KÖKÜ>/projects/**)",
+      "Edit(//<PROJE_KÖKÜ>/reports/**)",
+      "Edit(//<PROJE_KÖKÜ>/content/**)",
+      "Edit(//<PROJE_KÖKÜ>/*/lessons.md)",
+      "Edit(//<PROJE_KÖKÜ>/*/skills/**)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(python3 hooks/test_hooks.py)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "PowerShell(git push *)",
+      "Edit(//<PROJE_KÖKÜ>/.claude/**)",
+      "Edit(//<PROJE_KÖKÜ>/hooks/**)",
+      "Edit(//<PROJE_KÖKÜ>/agents/**)"
+    ],
+    "deny": [
+      "Read(//<PROJE_KÖKÜ>/**/.env)",
+      "Read(//<PROJE_KÖKÜ>/**/.env.*)",
+      "Read(~/.ssh/**)",
+      "Read(~/.codex/auth.json)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/hooks/block_delete.py\"", "timeout": 5 }]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|clear",
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/hooks/session_reminder.py\"", "timeout": 5 }]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "security|qa|research",
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/hooks/audit_log.py\"", "timeout": 10 }]
+      }
+    ]
+  }
+}
