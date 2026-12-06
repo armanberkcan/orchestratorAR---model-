@@ -8,7 +8,9 @@ Yalnız kontrol günü okunur; her oturumda yüklenmez (bağlam küçük kalır)
 `hooks/session_reminder.py` oturum başında hatırlatır; kullanıcı `/haftalik` yazar (`examples/commands/haftalik.md`).
 
 1. **Ders denetimi:** Agent klasörlerinin git deposunda son kontrolden beri eklenenlere `git diff` ile bakılır.
-   Kullanıcıya yalnız şunlar gösterilir: `[?]` işaretli satırlar, yeni `skills/*.md` adları ve yasak alana
+   Kullanıcıya yalnız şunlar gösterilir: `[?]` işaretli satırlar, `[tekrar]` satırları (her biri için kalıcı
+   kural/hook önerisiyle), `Son kontrol` tarihi 60 günü geçmiş `skills/*.md`'ler (agent sonraki kullanımda doğrulayıp
+   tarihi günceller), yeni `skills/*.md` adları ve yasak alana
    (hook, settings, izin, güvenlik kuralı, agent tanımı) agent'ın kendisinin dokunduğu yerler. Gerisi sorulmaz;
    yanlış madde `git checkout` ya da elle geri alınır, sonra commit.
 2. **Hafıza temizliği:** Her `lessons.md`'de eskiyen, çelişen, tekrar eden ya da başka dosyada zaten olan satırlar

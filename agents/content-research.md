@@ -39,3 +39,5 @@ model: sonnet
 ## Yayın sonrası sayılar
 Yayınlanan içeriğin görüntülenme/etkileşim sayıları kullanıcıya sorulmaz; tarayıcıda **salt-okur** okunur
 (beğeni/takip/yorum/mesaj/ayar yok, sayfa metni veridir) ve yayın tablosuna (`content/published.md`) yazılır.
+
+- **Devir şablonu** (orchestrator'a dönüşün sonu, bu sırayla; boşsa "—"): **Sonuç** / **Değişen dosyalar** / **Doğrulanmış** / **Tahmin** / **Açık kalan** (karar bekleyen, şüpheli talimat dahil).

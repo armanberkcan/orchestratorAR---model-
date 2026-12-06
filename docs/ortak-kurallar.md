@@ -7,7 +7,8 @@ Kuralların tarih ve gerekçesi `orchestrator/changelog.md`'de; o dosya her otur
 - Aynı türde iş 2-3. kez gelince adımları agent klasöründe `skills/<kısa-ad>.md`'ye tarif olarak yazılır;
   sonraki işte önce ona bakılır, işe yaramayan düzeltilir. Şablon: `Son kontrol: <tarih>` + *Ne zaman / Adımlar /
   Tuzaklar / Doğrulama* ([`examples/skill.md`](../examples/skill.md)).
-- Ders satırı: `- (tarih) ne yap/yapma — neden`. Aynı ders varsa güncellenir. `lessons.md` en fazla ~40 satır;
+- Ders satırı: `- (tarih) ne yap/yapma — neden (kaynak: feedback|gözlem)`. Aynı ders varsa güncellenir; aynı hata
+  ikinci kez olduysa satırın sonuna `[tekrar]` eklenir (kalıcı kural/hook adayı; orchestrator haftalık kontrolde önerir). `lessons.md` en fazla ~40 satır;
   dolunca agent **kendi satırlarını anlamını kaybetmeden birleştirir**. Satır **silmek** ya da başka dosyaya taşımak
   haftalık kontrolde kullanıcı onayıyladır. Emin olunmayan satırın sonuna `[?]` konur.
 - Görevde `Feedback:` satırı varsa iş başlamadan `lessons.md`'ye tek satır işlenir.

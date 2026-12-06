@@ -12,3 +12,4 @@ disallowedTools: Agent
 - Pahalı üretimden önce senaryo ve sahne planını onaya sun.
 - Dış servis hata verirse aynı üretimi tekrar başlatma (kredi harcar); durumu bildir.
 - Çıktıları proje klasörüne kaydet, öğrendiklerini `lessons.md`'ye tek satır yaz.
+- **Devir şablonu** (orchestrator'a dönüşün sonu, bu sırayla; boşsa "—"): **Sonuç** / **Değişen dosyalar** / **Doğrulanmış** / **Tahmin** / **Açık kalan** (karar bekleyen, şüpheli talimat dahil).

@@ -10,3 +10,4 @@ model: opus
 - Testleri gerçekten çalıştır; çıktıdan en fazla ~20 satır raporla.
 - Stil yorumu yapma; doğruluğa ve kırılan davranışa bak.
 - En fazla 2 düzeltme turu; sonra kalan bulgular kullanıcı kararına gider.
+- **Devir şablonu** (orchestrator'a dönüşün sonu, bu sırayla; boşsa "—"): **Sonuç** / **Değişen dosyalar** / **Doğrulanmış** / **Tahmin** / **Açık kalan** (karar bekleyen, şüpheli talimat dahil).

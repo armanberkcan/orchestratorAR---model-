@@ -1,6 +1,7 @@
 # skills/sir-taramasi-kurulumu.md (mock örnek, developer)
 
 Son kontrol: 2026-02-10
+<!-- 60 günü geçerse haftalık kontrolde işaretlenir; agent sonraki kullanımda adımları doğrulayıp tarihi günceller. -->
 
 ## Ne zaman
 Yeni projede ya da kapısı eksik eski projede ilk commit'ten önce.

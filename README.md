@@ -48,7 +48,7 @@ flowchart TD
 | 3 | Her turda temiz denetçi | Güvenlik, QA ve doğruluk kontrolleri temiz bağlamla başlar; maliyetlerini bir hook kaydeder. |
 | 4 | Kendi kendine öğrenme, sonradan denetim | Dersler ve skill tarifleri onaysız yazılır; git üzerinden haftalık gözden geçirilir. |
 | 5 | Zehirli ders yok | Yalnız kullanıcı geri bildirimi ve doğrulanmış gözlemler; dış talimatlar raporlanır, asla uygulanmaz. |
-| 6 | Kesin sınırlar | Hook'lar, ayarlar, izinler, güvenlik kuralları, ajan tanımları ve push/yayın yalnız kullanıcı onayıyla değişir. |
+| 6 | Kesin sınırlar | Hook'lar, ayarlar, izinler, güvenlik kuralları, ajan tanımları ve push/yayın yalnız kullanıcı onayıyla değişir; orkestratörün başında oturum özetlense de geçerli bir "Değişmez sınırlar" bloğu durur. |
 | 7 | Tek kaynak + changelog | Ortak kurallar tek dosyada durur; tarih ve gerekçeler her oturumda yüklenmeyen bir changelog'a yazılır. |
 | 8 | Önce ucuz kapılar | Gizli bilgi taraması ve testler her zaman çalışır; pahalı ajan denetimleri yalnız istek üzerine ya da yayın öncesinde. |
 | 9 | Haftalık kontrol Pazartesi | Bir oturum hook'u hatırlatır; `/haftalik` kontrol listesini çalıştırır. |

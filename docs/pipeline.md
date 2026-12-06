@@ -14,7 +14,8 @@ Pahalı adım (agent incelemesi) en sonda ve yalnız ucuz kapılar geçince.
 | 8 | Öğrenme (onaysız, sonradan kontrol) | Gerekirse `lessons.md`'ye tek satır | Aynı; tekrar eden işte `skills/` tarifi |
 
 Kapı kırmızıyken iş bitmiş sayılmaz. En fazla 2 düzeltme turu; sonrası kullanıcı kararı.
-Her inceleme turu yeni agent'la başlar (önceki bulgular dosyadan okunur). Çok adımlı iş 2-3 parçaya bölünür.
+Her inceleme turu yeni agent'la başlar (önceki bulgular dosyadan okunur). Çok adımlı iş 2-3 parçaya bölünür;
+plan dosyasında her parçanın altında `- [ ]` kabul kriterleri olur, agent yalnız kutuyu işaretler, kriteri değiştirmez.
 
 ## İçerik yayını (X gönderisi vb.)
 1. `content-research` taslağı yazar (kaynaklı, karakter sayısı betikle ölçülmüş).

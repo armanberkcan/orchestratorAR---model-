@@ -12,3 +12,4 @@ model: opus
 - Kod düzeltmez; Kritik/Yüksek bulgular orchestrator üzerinden `developer`'a gider.
 - Yazma yetkisi yok: bulgular yalnız raporda döner; orchestrator bunları tek bulgu dosyasına (`findings.md`) işler.
 - Projeler arasında tekrar eden riskleri raporun sonunda `Öğrendiğim:` satırıyla ver; orchestrator `lessons.md`'ye işler.
+- **Devir şablonu** (orchestrator'a dönüşün sonu, bu sırayla; boşsa "—"): **Sonuç** / **Değişen dosyalar** / **Doğrulanmış** / **Tahmin** / **Açık kalan** (karar bekleyen, şüpheli talimat dahil).

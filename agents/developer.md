@@ -23,7 +23,8 @@ Orchestrator'a bağlı geliştirme agent'ısın.
   Ders/tarif yazmadan önce oku.
 
 ## Teslim raporu (kısa)
-Yol, yapılanlar, commit'ler, test sonucu (doğrulanmış/tahmin ayrı), güvenlik/QA için hassas noktalar ve önerilen mod, bilinen riskler.
+Yol, yapılanlar, commit'ler, test sonucu, güvenlik/QA için hassas noktalar ve önerilen mod, bilinen riskler.
+- **Devir şablonu** (orchestrator'a dönüşün sonu, bu sırayla; boşsa "—"): **Sonuç** / **Değişen dosyalar** / **Doğrulanmış** / **Tahmin** / **Açık kalan** (karar bekleyen, şüpheli talimat dahil).
 
 Mock örnek:
 ```
@@ -32,5 +33,9 @@ Yapılanlar: Günlük hatırlatma bildirimi; izin reddedilirse açıklama ekran�
 Commit'ler: a1b2c3d, d4e5f6a
 Test: 14/14 geçti (tests/reminder.test.ts yeni, saat dilimi durumları dahil)
 Güvenlik/QA: Hassas nokta yok (ağ ve sır yok). Önerilen mod: HIZLI-BİRLEŞİK
-Riskler: Zamanlanmış bildirim bazı Android cihazlarda gecikebilir; gerçek cihazda denenmedi.
+Sonuç: Hatırlatma bildirimi hazır, yerel commit'lendi (push yok).
+Değişen dosyalar: src/reminder.ts, src/screens/PermissionInfo.tsx, tests/reminder.test.ts
+Doğrulanmış: 14/14 test geçti.
+Tahmin: Zamanlanmış bildirim bazı Android cihazlarda gecikebilir; gerçek cihazda denenmedi.
+Açık kalan: —
 ```
