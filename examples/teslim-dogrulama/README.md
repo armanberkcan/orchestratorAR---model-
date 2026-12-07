@@ -6,7 +6,7 @@ Ajanın ürettiği raporu doğrudan hedef dosyanın üzerine yazmak yerine: önc
 - boş olmayan `## Özet` bölümü,
 - en az bir `http(s)://` kaynak linki.
 
-Kontrolden geçen aday aynı klasörde geçici dosyaya yazılır, diske işlenir (`fsync`) ve `os.replace` ile hedefin yerine konur; yazma yarıda kesilirse hedef değişmez, geçici dosya silinir.
+Kontrolden geçen aday aynı klasörde geçici dosyaya yazılır, diske işlenir (`fsync`) ve `os.replace` ile hedefin yerine konur; yazma yarıda kesilirse hedef değişmez, geçici dosya silinir. Hedef bir sembolik bağlantıysa önce gösterdiği gerçek dosya bulunur; bağlantı korunur, gerçek dosya güncellenir.
 
 ## Kullanım
 ```bash

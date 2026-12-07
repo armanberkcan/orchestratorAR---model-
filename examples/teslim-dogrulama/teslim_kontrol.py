@@ -26,7 +26,8 @@ def kontrol(metin):
 
 def atomik_yaz(hedef, metin):
     """Aynı klasörde geçici dosyaya yazar, sonra os.replace ile tek adımda değiştirir."""
-    klasor = os.path.dirname(os.path.abspath(hedef))
+    hedef = os.path.realpath(hedef)  # symlink ise bağlantı korunur, gösterdiği dosya güncellenir
+    klasor = os.path.dirname(hedef)
     fd, gecici = tempfile.mkstemp(dir=klasor, prefix=".teslim-", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:

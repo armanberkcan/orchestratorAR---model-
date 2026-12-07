@@ -6,6 +6,7 @@ import sys
 import tempfile
 from unittest import mock
 
+sys.stdout.reconfigure(encoding="utf-8")  # Windows konsolunda Türkçe karakter
 KLASOR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, KLASOR)
 import teslim_kontrol  # noqa: E402
@@ -57,10 +58,23 @@ with tempfile.TemporaryDirectory() as d:
     assert oku(hedef) == ESKI
     assert os.listdir(d) == ["rapor.md"], os.listdir(d)
 
+    # Symlink hedef: bağlantı kalır, gerçek dosya güncellenir (izin yoksa atlanır)
+    gercek, baglanti = os.path.join(d, "gercek.md"), os.path.join(d, "baglanti.md")
+    with open(gercek, "w", encoding="utf-8", newline="") as f:
+        f.write(ESKI)
+    try:
+        os.symlink(gercek, baglanti)
+    except (OSError, NotImplementedError):
+        print("symlink testi atlandı (izin yok)")
+    else:
+        assert calistir(GECEN, baglanti)[0] == 0
+        assert os.path.islink(baglanti) and oku(gercek) == oku(GECEN)
+        os.unlink(baglanti)
+    os.unlink(gercek)
+
     # Kullanım hataları
     assert calistir()[0] == 2
     assert calistir(os.path.join(d, "olmayan.md"), hedef)[0] == 2
     assert oku(hedef) == ESKI
 
-sys.stdout.reconfigure(encoding="utf-8")
 print("teslim testleri geçti")
