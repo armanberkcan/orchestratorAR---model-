@@ -6,6 +6,7 @@
 
 ### Eklendi
 - **Mini eval seti:** [`examples/eval/`](examples/eval/) 5 sabit görev (araştırma raporu, kod düzeltme, dosya arama, ders kaydı, delege), sahte girdi, ölçütler ve geçti/kaldı kuralı; `eval_kontrol.py` çıktı dosyasını okuyup görev başına GEÇTİ/KALDI ve toplam yazar (+ `test_eval_kontrol.py`).
+- **Teslim öncesi doğrulama:** [`examples/teslim-dogrulama/`](examples/teslim-dogrulama/) `teslim_kontrol.py` aday raporu kontrol eder (`## Özet` dolu mu, kaynak linki var mı); geçerse geçici dosya + `os.replace` ile hedefe atomik yazar, geçmezse eski sürüm kalır ve nedeni yazılır (+ `test_teslim_kontrol.py`, geçen/kalan örnek adaylar).
 
 ## v1.0.0 (2026-12-06)
 
