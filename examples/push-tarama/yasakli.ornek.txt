@@ -1,0 +1,10 @@
+# push_tarama.py yasaklı liste ŞABLONU (gerçek veri yok).
+# Kullanım: bu dosyayı aynı klasöre yasakli.txt adıyla kopyalayıp doldurun; o dosya git'e girmez (.gitignore).
+# Satır başına bir kelime ya da regex; büyük/küçük harf duyarsız; # ile başlayan satır yorum.
+# Örnekler (yerlerine kendi değerlerinizi yazın):
+# Ornek Ad Soyad
+# ornekkullaniciadi
+# Ornek Kurum A\.S\.
+# 05\d{2}\s?\d{3}\s?\d{2}\s?\d{2}
+# İstisna (o dosyada YALNIZ bu listedeki eşleşmeler susar; e-posta/yol/token yine aranır):
+# !LICENSE

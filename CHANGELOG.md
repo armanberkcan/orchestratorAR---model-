@@ -2,11 +2,22 @@
 
 Şablonun sürüm geçmişi; en yeni üstte. Ajanların kendi kural geçmişi için örnek: [`examples/changelog.md`](examples/changelog.md).
 
-## Yayımlanmamış
+## v1.1.0 (2026-12-14)
 
 ### Eklendi
+- **Rapor doğrulama hook'u:** [`hooks/attest.py`](hooks/attest.py) (SubagentStop) agent raporundaki `Değişen dosyalar` ile git'teki değişikliği karşılaştırır, fark varsa kullanıcıya uyarı gösterir (engellemez); tanımında devir şablonu olan agent'ın eksik raporu bir kez geri gönderilir (döngü yok). Fikir: attest (MIT), kod alınmadı.
+- **Dış PR takibi:** [`hooks/pr_watch.py`](hooks/pr_watch.py) (SessionStart, `gh` ile salt-okur) başka depolara açılan PR/issue'larda yeni yorum, merge ve kapanışı öğe başına tek satırla bildirir.
+- **Push öncesi tarama:** [`examples/push-tarama/`](examples/push-tarama/) kişisel bilgi (ad, e-posta, yerel yol) ve sır taraması; izlenen dosyalar + push edilmemiş commit'ler, değer maskelenir (+ test, yasaklı liste şablonu).
+- **Push öncesi güvenlik incelemesi kendiliğinden:** kendi depo HIZLI, dış depoya PR TAM; Kritik/Yüksek ya da tarama bulgusu varsa push yok ([`docs/pipeline.md`](docs/pipeline.md)).
+- **Kaçan bulgu / `Bulan` sütunu:** `findings.md` tablosunda bulgunun kimden geldiği; kullanıcının bulduğu hata için kök neden + ilgili agent'a ders ve kontrol listesi maddesi.
+- **Plan şablonu:** [`examples/plan.md`](examples/plan.md) kapsam içi/dışı, parça başına `- [ ]` kabul kutuları, teknik bölüm, değişiklik günlüğü; yeni proje / büyük özellikte koddan önce.
 - **Mini eval seti:** [`examples/eval/`](examples/eval/) 5 sabit görev (araştırma raporu, kod düzeltme, dosya arama, ders kaydı, delege), sahte girdi, ölçütler ve geçti/kaldı kuralı; `eval_kontrol.py` çıktı dosyasını okuyup görev başına GEÇTİ/KALDI ve toplam yazar (+ `test_eval_kontrol.py`).
 - **Teslim öncesi doğrulama:** [`examples/teslim-dogrulama/`](examples/teslim-dogrulama/) `teslim_kontrol.py` aday raporu kontrol eder (`## Özet` dolu mu, kaynak linki var mı); geçerse geçici dosya + `os.replace` ile hedefe atomik yazar, geçmezse eski sürüm kalır ve nedeni yazılır (+ `test_teslim_kontrol.py`, geçen/kalan örnek adaylar).
+
+### Değişen
+- Geliştirme düzeltme turu tavanı 2 → 3 (`qa`, `security`, pipeline); bulgular ilk raporda eksiksiz, sonraki tur yalnız düzeltilenleri doğrular, yalnız listelenen bulgu düzeltilir. İçerik `[DENETİM]` turu 2'de kaldı.
+- `audit_log.py`: attest'in geri gönderdiği agent'ın ikinci durması tabloya ikinci satır yazmaz.
+- `examples/settings.example.json`: attest (SubagentStop) ve PR takibi (SessionStart) bağlandı.
 
 ## v1.0.0 (2026-12-06)
 

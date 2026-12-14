@@ -7,3 +7,5 @@ __pycache__/
 *.pem
 .claude/settings.local.json
 .venv/
+examples/push-tarama/yasakli.txt
+orchestrator/pr-watch.json

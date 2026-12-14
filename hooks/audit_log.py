@@ -64,7 +64,9 @@ def ekle(dosya, s):
 
 def main():
     try:
-        s = satir(json.loads(sys.stdin.buffer.read().decode("utf-8")), date.today())
+        veri = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+        # attest.py agent'ı bir kez geri gönderirse ikinci durma stop_hook_active taşır: ikinci satır yazılmaz
+        s = None if veri.get("stop_hook_active") else satir(veri, date.today())
         if s:
             ekle(dosya_yolu(), s)
     except Exception:

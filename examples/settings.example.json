@@ -10,7 +10,8 @@
       "Bash(git status *)",
       "Bash(git diff *)",
       "Bash(git log *)",
-      "Bash(python3 hooks/test_hooks.py)"
+      "Bash(python3 hooks/test_hooks.py)",
+      "Bash(python3 examples/push-tarama/push_tarama.py *)"
     ],
     "ask": [
       "Bash(git push *)",
@@ -38,13 +39,19 @@
     "SessionStart": [
       {
         "matcher": "startup|clear",
-        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/hooks/session_reminder.py\"", "timeout": 5 }]
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/hooks/session_reminder.py\"", "timeout": 5 },
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/hooks/pr_watch.py\" --sessiz", "timeout": 60 }
+        ]
       }
     ],
     "SubagentStop": [
       {
         "matcher": "security|qa|research",
         "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/hooks/audit_log.py\"", "timeout": 10 }]
+      },
+      {
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/hooks/attest.py\"", "timeout": 10 }]
       }
     ]
   }

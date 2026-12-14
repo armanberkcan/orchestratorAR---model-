@@ -49,9 +49,17 @@ Agent'lar dönüşü devir şablonuyla bitirir: **Sonuç / Değişen dosyalar / 
   her tur yeni agent'la başlar, önceki rapor dosyadan okunur. Kendi önerisini denetleyen agent hatayı görmez.
   Üretici agent (taslak, kod) aynı iş içinde sürdürülür. Denetim maliyetini SubagentStop hook'u
   `orchestrator/audit-cost.md`'ye yazar (orchestrator elle eklemez); haftalık değerlendirilir.
+- **Önce plan:** Yeni proje / büyük özellikte orchestrator kullanıcıya 5-6 kısa soru sorar, cevaplarla
+  [`examples/plan.md`](../examples/plan.md) şablonundan `PLAN.md` yazdırır; `developer` koddan önce okur, kapsam dışına çıkmaz.
 - **Büyük işi böl:** Çok adımlı geliştirme işini (yeni sistem, taşıma, büyük özellik) baştan 2-3 parçaya ayır;
   her parça yeni agent, plan dosyasından devam. Plan dosyasında her parçanın altında `- [ ]` kabul kriterleri
   ("bitti" tanımı) olur; agent yalnız kutuyu işaretler, kriteri değiştirmez (değişiklik orchestrator + kullanıcı).
+- **Push öncesi kendiliğinden:** push taraması + `security` (kendi depo HIZLI, dış depoya PR TAM; ayrıntı
+  [`docs/pipeline.md`](../docs/pipeline.md)). Kritik/Yüksek ya da tarama bulgusu varsa push yok; push yine kullanıcı onayıyla.
+- **Kaçan bulgu:** Kullanıcının bulduğu hatayı `findings.md`'ye `Bulan = Kullanıcı` ile yaz; kök nedeni (hangi agent neden
+  kaçırdı) çıkar, o agent'ın `lessons.md`'sine ve kontrol listesine birer madde ekle.
+- **Rapor doğrulaması:** `hooks/attest.py` (SubagentStop) agent raporundaki `Değişen dosyalar` ile git'teki değişikliği
+  karşılaştırır, fark varsa kullanıcıya uyarı gösterir; devir şablonu eksik rapor agent'a bir kez geri gönderilir.
 - **Doğru agent:** Tarama/veri toplama `research`'ün; pahalı agent'a verilmez. Video konusu önce `content-research`'ten
   gelir, `video` yalnız senaryo yazar.
 - **Doğrulanmış / tahmin:** Görevde raporun kontrol edilen bilgiyle tahmini ayırmasını iste; doğrulanmamış bilgi

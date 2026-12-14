@@ -29,7 +29,7 @@ flowchart TD
     O -. istek üzerine .-> Q[qa]
     S & Q -. bulgular .-> O
     O -. düzeltme görevi .-> D
-    H{{hook'lar: silme engeli,<br/>denetim maliyeti kaydı, oturum hatırlatıcı}} -.-> O
+    H{{hook'lar: silme engeli, denetim maliyeti kaydı,<br/>oturum hatırlatıcı, attest, PR takibi}} -.-> O
     I[(codex gelen kutusu)] -.-> O
     D & R & V & C & S & Q & F --- L[(ajan başına lessons.md + skills/<br/>ortak kurallar: ortak-kurallar.md)]
 ```
@@ -102,11 +102,12 @@ PATH'teki `python3`'ün gerçek bir yorumlayıcı olduğunu kontrol edin (`pytho
 | `docs/haftalik-kontrol.md` | Haftalık kontrol adımları (yalnız kontrol günü okunur) |
 | `docs/token-kurallari.md` | Token kuralları |
 | `docs/ilkeler.md` | İlkelerin tam hali |
-| `hooks/` | `block_delete.py`, `audit_log.py`, `session_reminder.py` + `test_hooks.py` |
+| `hooks/` | `block_delete.py`, `audit_log.py`, `session_reminder.py`, `attest.py` (agent raporu ↔ git), `pr_watch.py` (dış PR takibi, `gh` gerekir) + `test_hooks.py` |
 | `docs/izinler.md` | İzin tablosu: hangi ajan hangi aracı/klasörü kullanır |
 | `examples/eval/` | Mini eval seti: 5 sabit görev + çıktıyı GEÇTİ/KALDI olarak kontrol eden `eval_kontrol.py` (LLM çağrısı yok) |
 | `examples/teslim-dogrulama/` | Teslim öncesi doğrulama: rapor kontrolden geçerse hedefe atomik yazılır, geçmezse eski sürüm kalır (`teslim_kontrol.py` + test) |
-| `examples/` | `CLAUDE.md`, `settings.example.json`, `/haftalik` komutu, mock `lessons.md`, `skill.md`, `changelog.md`, `audit-cost.md`, `codex-notlari.md` |
+| `examples/push-tarama/` | Push öncesi kişisel bilgi / sır taraması: izlenen dosyalar + push edilmemiş commit'ler (`push_tarama.py` + test, yasaklı liste şablonu) |
+| `examples/` | `plan.md` (kabul kutulu plan şablonu), `CLAUDE.md`, `settings.example.json`, `/haftalik` komutu, mock `lessons.md`, `skill.md`, `changelog.md`, `audit-cost.md`, `codex-notlari.md` |
 
 Hook'lar bilerek küçük tutulmuş referans sürümlerdir: hata durumunda engellemeden geçerler (fail open) ve silme koruması bir sandbox değil, bir korkuluktur. `block_delete.py` için bilinen atlatmalar: sarmalayıcı önekler (`env`/`command`/`nohup`/`time`/`busybox rm`), `cmd /c del`, betik tek satırlıkları içindeki silmeler (`shutil.rmtree` ile `python -c`, `rmSync` ile `node -e`), `rsync --delete`, `git reset --hard`, komutun herhangi bir yerinde `--cached` geçmesiyle eşleşen `git rm --cached` istisnası ve Write aracıyla dosyaların üzerine yazılması (kapsam dışı). Bunlara güvenmeden önce her dosyadaki açıklamaları okuyun.
 
