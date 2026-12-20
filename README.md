@@ -5,6 +5,7 @@
 **Farkı:** Kurallar yalnız metinde kalmaz; ajan başına açık araç listeleri, izin kuralları ve hook'larla uygulanır, ajanlar onaysız öğrenir ama her şey git'ten haftalık denetlenir.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/armanberkcan/orchestratorAR---model-)](https://github.com/armanberkcan/orchestratorAR---model-/releases)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-sub--agents-8A63D2)
 ![Hooks: Python stdlib](https://img.shields.io/badge/hooks-python%20stdlib-3776AB)
 ![Status: mock template](https://img.shields.io/badge/content-mock-lightgrey)
