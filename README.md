@@ -1,4 +1,4 @@
-# agent-harness
+# orchestratorAR---model-
 
 **Ne:** Tek bir orkestratörün arkasında küçük bir Claude Code alt ajan ekibi çalıştırmak için kopyalayıp uyarlayabileceğiniz bir şablon; hafıza, koruma hook'ları ve token bütçesi hazır gelir.  
 **Kime:** Claude Code'u günlük kullanan, birden çok işi (kod, araştırma, içerik) tek oturumdan yönetmek isteyen geliştiriciler ve küçük ekipler.  
