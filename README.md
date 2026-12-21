@@ -76,7 +76,7 @@ Gerekçelerin tamamı: [`docs/ilkeler.md`](docs/ilkeler.md). Ajan başına araç
    ```bash
    WS=~/my-workspace
    mkdir -p "$WS/orchestrator" "$WS/.claude/commands"
-   cp -r agent-harness/agents agent-harness/docs agent-harness/hooks "$WS/"
+   cp -r agent-harness/agents agent-harness/docs agent-harness/hooks agent-harness/examples "$WS/"
    cp agent-harness/examples/CLAUDE.md "$WS/CLAUDE.md"
    cp agent-harness/examples/commands/haftalik.md "$WS/.claude/commands/"
    cp agent-harness/examples/{changelog,audit-cost,codex-notlari}.md "$WS/orchestrator/"

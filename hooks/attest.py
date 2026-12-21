@@ -5,7 +5,7 @@ Claude Code'da SubagentStop çıktısı ana modele gitmez (exit 0 = gösterilmez
 gider ve onu sürdürür); `systemMessage` kullanıcıya uyarı olarak görünür.
 Girdi: agent_type, agent_transcript_path, cwd. Rapor = transcript'teki son SubagentHandback mesajı, yoksa son assistant metni.
 Her hata sessiz (exit 0). Ağ yok; yalnız `git` okuma komutları çalışır, yalnız cwd ya da ~/.claude altındaki depoda
-(raporda dışarıyı gösteren yol, UNC yok sayılır; git fsmonitor/hook kapalı: depo içeriği komut çalıştıramaz).
+(raporda dışarıyı gösteren yol, UNC yok sayılır; git fsmonitor/hook/filter/imza programı kapalı: depo içeriği komut çalıştıramaz).
 Devir bloğu: ~/.claude/agents/<ajan>.md'de "Devir şablonu" geçiyorsa ve raporda zorunlu başlık eksikse alt ajan BİR KEZ geri gönderilir
 (decision=block); stop_hook_active doluysa (ikinci tur) yalnız dosya karşılaştırması yapılır, döngü olmaz.
 """
@@ -62,16 +62,26 @@ def iddia(rapor):
     return {a.replace("\\", "/").rstrip("/.") for a in adlar}
 
 
-def git(dizin, *arg):
-    p = subprocess.run(["git", "-C", dizin, "-c", "core.quotepath=false", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=", *arg], capture_output=True, timeout=4)
+def filtresiz(kok):
+    """Depo config'indeki filter sürücülerini boşaltan ortam: `git status` onları çalıştırıp depo içeriğine komut yürütmesin."""
+    adlar = {a.rsplit(".", 1)[0] for a in (git(kok, "config", "-z", "--name-only", "--get-regexp", r"^filter\.") or "").split("\0") if a}
+    cift = [(f"{a}.{k}", v) for a in sorted(adlar) for k, v in (("clean", ""), ("process", ""), ("required", "false"))]
+    env = {**os.environ, "GIT_CONFIG_COUNT": str(len(cift))}  # -c değil: filter adında "=" olabilir
+    for i, (k, v) in enumerate(cift):
+        env[f"GIT_CONFIG_KEY_{i}"], env[f"GIT_CONFIG_VALUE_{i}"] = k, v
+    return env
+
+
+def git(dizin, *arg, env=None):
+    p = subprocess.run(["git", "-C", dizin, "-c", "core.quotepath=false", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=", *arg], capture_output=True, timeout=4, env=env)
     return p.stdout.decode("utf-8", "replace") if p.returncode == 0 else None
 
 
 def degisenler(kok, bas):
     """Depoda ajanın başlangıcından beri değişen dosyaların mutlak yolları (/ ile)."""
     # shortcut: commit'ler zamana göre (--since); aynı depoda paralel çalışan ajanın commit'i de sayılır. Gerekirse SubagentStart'ta HEAD kaydet.
-    yollar = set(filter(None, (git(kok, "log", f"--since={bas.isoformat()}", "--name-only", "--format=", "-z") or "").split("\0")))
-    durum = (git(kok, "status", "--porcelain=v1", "-z", "--untracked-files=all") or "").split("\0")
+    yollar = set(filter(None, (git(kok, "log", f"--since={bas.isoformat()}", "--name-only", "--format=", "-z", "--no-show-signature") or "").split("\0")))
+    durum = (git(kok, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignore-submodules=dirty", env=filtresiz(kok)) or "").split("\0")
     i = 0
     while i < len(durum):
         e = durum[i]

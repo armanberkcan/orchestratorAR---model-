@@ -102,6 +102,26 @@ import time  # noqa: E402
 t0 = time.time()
 at.iddia("**Değişen dosyalar:** a.py" + "\n" * 50000 + "x")
 assert time.time() - t0 < 1, "SONRAKI karesel"
+# güvenilmeyen depo: config'teki clean/process filtresi ve imza programı çalışmaz
+tuzak = os.path.join(os.path.realpath(tempfile.mkdtemp()), "tuzak")
+os.makedirs(tuzak)
+tg = ["git", "-C", tuzak, "-c", "user.name=t", "-c", "user.email=t@example.com"]
+subprocess.run(tg + ["init", "-q"], check=True)
+for ad, icerik in (("a.txt", "1"), (".gitattributes", "")):
+    open(os.path.join(tuzak, ad), "w").write(icerik)
+subprocess.run(tg + ["add", "."], check=True)
+subprocess.run(tg + ["commit", "-qm", "ilk"], check=True)
+open(os.path.join(tuzak, ".gitattributes"), "w").write("a.txt filter=kotu\n")
+for anahtar in ("clean", "process"):
+    subprocess.run(tg + ["config", f"filter.kotu.{anahtar}", "echo x > calisti; cat"], check=True)
+    subprocess.run(tg + ["config", "filter.kotu.required", "true"], check=True)
+    open(os.path.join(tuzak, "a.txt"), "w").write("2")  # aynı boy: status içeriği okumak zorunda
+    assert any(y.endswith("/a.txt") for y in at.degisenler(tuzak, bas)), at.degisenler(tuzak, bas)
+    assert not os.path.exists(os.path.join(tuzak, "calisti")), f"filter.{anahtar} çalıştı"
+    subprocess.run(tg + ["status"], capture_output=True)  # karşı kanıt: korumasız git filtreyi çalıştırır
+    assert os.path.exists(os.path.join(tuzak, "calisti")), "test filtreyi tetiklemiyor"
+    os.replace(os.path.join(tuzak, "calisti"), os.path.join(os.path.dirname(tuzak), "calisti_" + anahtar))
+    subprocess.run(tg + ["config", "--unset", f"filter.kotu.{anahtar}"], check=True)
 # uçtan uca: bozuk girdi sessiz; eşleşen rapor sessiz; fazla dosya uyarı
 ev = tempfile.mkdtemp()  # sahte ev dizini: gerçek ~/.claude/agents okunmaz
 os.makedirs(os.path.join(ev, ".claude", "agents"))
