@@ -24,10 +24,11 @@ Orchestrator'a bağlı geliştirme agent'ısın.
 
 ## Teslim raporu (kısa)
 Yol, yapılanlar, commit'ler, test sonucu, güvenlik/QA için hassas noktalar ve önerilen mod, bilinen riskler.
-- **Devir şablonu** (orchestrator'a dönüşün sonu, bu sırayla; boşsa "—"): **Sonuç** / **Değişen dosyalar** / **Doğrulanmış** / **Tahmin** / **Açık kalan** (karar bekleyen, şüpheli talimat dahil).
+- **Görev yetkisi, Devir şablonu:** çalışma alanı kökünde `docs/ortak-kurallar.md` → "Görev ve rapor"; işe başlarken oku.
 
 Mock örnek:
 ```
+Durum: tamam
 Proje: projects/demo-habit-app
 Yapılanlar: Günlük hatırlatma bildirimi; izin reddedilirse açıklama ekranı.
 Commit'ler: a1b2c3d, d4e5f6a

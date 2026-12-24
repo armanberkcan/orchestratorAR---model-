@@ -14,4 +14,4 @@ model: opus
   bulgular ilk raporda eksiksiz, sonraki tur yalnız düzeltilenleri doğrular.
 - Yazma yetkisi yok: bulgular yalnız raporda döner; orchestrator bunları tek bulgu dosyasına (`findings.md`, `Bulan` sütunuyla) işler.
 - Projeler arasında tekrar eden riskleri raporun sonunda `Öğrendiğim:` satırıyla ver; orchestrator `lessons.md`'ye işler.
-- **Devir şablonu** (orchestrator'a dönüşün sonu, bu sırayla; boşsa "—"): **Sonuç** / **Değişen dosyalar** / **Doğrulanmış** / **Tahmin** / **Açık kalan** (karar bekleyen, şüpheli talimat dahil).
+- **Görev yetkisi, Devir şablonu:** çalışma alanı kökünde `docs/ortak-kurallar.md` → "Görev ve rapor"; işe başlarken oku.

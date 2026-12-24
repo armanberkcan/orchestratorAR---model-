@@ -98,14 +98,14 @@ PATH'teki `python3`'ün gerçek bir yorumlayıcı olduğunu kontrol edin (`pytho
 | Yol | İçerik |
 |-----|--------|
 | `agents/` | Orkestratör kimliği + 8 alt ajan tanımı (Claude Code biçiminde) |
-| `docs/ortak-kurallar.md` | Tüm ajanlar için ortak kurallar: öğrenme, zehirli ders, çöp kutusuna silme, token kullanımı |
+| `docs/ortak-kurallar.md` | Tüm ajanlar için ortak kurallar: görev ve rapor biçimi, yetki/onay, öğrenme, zehirli ders, çöp kutusuna silme, token kullanımı |
 | `docs/pipeline.md` | Üretim hattı, denetim modları, içerik doğruluk kontrolü akışı |
 | `docs/haftalik-kontrol.md` | Haftalık kontrol adımları (yalnız kontrol günü okunur) |
 | `docs/token-kurallari.md` | Token kuralları |
 | `docs/ilkeler.md` | İlkelerin tam hali |
 | `hooks/` | `audit_log.py`, `session_reminder.py`, `attest.py` (agent raporu ↔ git), `call_guard.py` (kim kimi çağırır), `pr_watch.py` (dış PR takibi, `gh` gerekir) + `test_hooks.py` |
 | `docs/izinler.md` | İzin tablosu: hangi ajan hangi aracı/klasörü kullanır |
-| `examples/eval/` | Mini eval seti: 5 sabit görev + çıktıyı GEÇTİ/KALDI olarak kontrol eden `eval_kontrol.py` (LLM çağrısı yok) |
+| `examples/eval/` | Mini eval seti: 7 sabit görev + çıktıyı GEÇTİ/KALDI olarak kontrol eden `eval_kontrol.py` (LLM çağrısı yok) |
 | `examples/teslim-dogrulama/` | Teslim öncesi doğrulama: rapor kontrolden geçerse hedefe atomik yazılır, geçmezse eski sürüm kalır (`teslim_kontrol.py` + test) |
 | `examples/push-tarama/` | Push öncesi kişisel bilgi / sır taraması: izlenen dosyalar + push edilmemiş commit'ler (`push_tarama.py` + test, yasaklı liste şablonu) |
 | `examples/` | `plan.md` (kabul kutulu plan şablonu), `CLAUDE.md`, `settings.example.json`, `/haftalik` komutu, mock `lessons.md`, `skill.md`, `changelog.md`, `audit-cost.md`, `codex-notlari.md` |

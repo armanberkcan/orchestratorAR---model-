@@ -9,12 +9,7 @@ Amaç: aynı işi daha az token'la yapmak. Tasarruf **model düşürerek değil,
 
 ## 2. Orchestrator iş yapmaz
 - Dosya okumaz, kod yazmaz; görevi tanımlar, doğru agent'a verir, sonucu özetler.
-- Görev şablonu:
-  - **Hedef:** tek cümle
-  - **Kapsam dışı:** yapılmayacaklar
-  - **Çıktı formatı:** liste, tablo, diff özeti...
-  - **Kelime sınırı:** örn. ≤120 kelime
-  - **Dosya yolları:** agent'ın aramasına gerek kalmasın
+- Görev şablonu: [ortak-kurallar.md](ortak-kurallar.md) → "Görev ve rapor". Dosya yolu ve kelime sınırı verin; agent aramasın, uzatmasın.
 
 ## 3. Agent'ı sürdür ya da yenisini başlat
 - Biten agent'ı yeni işte `SendMessage` ile sürdürün; bağlamı zaten yüklü.

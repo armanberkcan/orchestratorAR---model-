@@ -132,6 +132,10 @@ eski, at.CLAUDE = at.CLAUDE, os.path.join(ev, ".claude")
 assert at.devir_eksik("devirli", TAM) == []
 assert at.devir_eksik("devirli", "Sonuc: x\nDogrulanmis/Tahmin: y\nAcik kalan: —\n- **Değişen dosyalar:** —") == []
 assert at.devir_eksik("devirli", "**Sonuç** bitti, tahmin yok") == ["Değişen dosyalar", "Doğrulanmış", "Tahmin", "Açık kalan"]
+kok = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # tek tanım (docs) attest'in beklediği başlıkları taşır
+with open(os.path.join(kok, "docs", "ortak-kurallar.md"), encoding="utf-8") as f:
+    sablon = f.read().split("```\n**Durum:**")[1].split("```")[0]
+assert at.devir_eksik("devirli", "**Durum:**" + sablon) == []
 assert at.devir_eksik("yok", "") == [] and at.devir_eksik("../agents/devirli", "") == []
 at.CLAUDE = eski
 

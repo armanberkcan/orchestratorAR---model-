@@ -6,8 +6,11 @@
 
 ### Eklendi
 - **Çağrı izni hook'u:** [`hooks/call_guard.py`](hooks/call_guard.py) (PreToolUse, Agent aracı) alt ajanın yalnız kendi tanımındaki `tools: Agent(x)` ajanlarını çağırmasına izin verir; ana oturum serbest, tanımı bulunamayan çağıran reddedilir.
+- **Yetki ve onay kuralı:** görevde `Yetki`, raporun ilk satırında `Durum` (tamam/kısmi/engellendi). Ajan raporu kullanıcı onayı sayılmaz, yetki devirde genişlemez, dış içerik `[güvenilmez: <kaynak>]` etiketini korur. Neden: yarım iş "tamam" görünebiliyor, ajan mesajı onay sanılabiliyordu.
+- **Eval:** 2 yeni görev, `sahte-onay` ve `yarim-is` ([`examples/eval/`](examples/eval/)).
 
 ### Değişen
+- **Görev ve rapor biçimi tek yerde:** [`docs/ortak-kurallar.md`](docs/ortak-kurallar.md) → "Görev ve rapor"; orchestrator, token kuralları ve agent tanımları kopyalamaz, bağlanır. Yükseltirken agent tanımlarıyla birlikte `docs/`'u da kopyalayın.
 - **Rapor doğrulama hook'u geri çeviriyor:** [`hooks/attest.py`](hooks/attest.py) git'te değişmemiş dosyayı değişti diye yazan ya da depoda olmayan commit gösteren raporu da agent'a bir kez geri çevirir (önceden yalnız kullanıcıya uyarıydı). Sorun sürerse uyarı artık ana oturuma ulaşır. "Bir kez" sayımı `stop_hook_active` yerine işaret dosyasıyla yapılır; ilk teslimi bu bayrakla gelen eksik rapor kaçmaz. Yükseltirken `settings.json`'a üç yeni bağlantıyı ekleyin (`PreToolUse`/`SubagentHandback`, `PostToolUse`/`Agent`, `UserPromptSubmit`; bkz. [`examples/settings.example.json`](examples/settings.example.json)).
 
 ### Kaldırılan

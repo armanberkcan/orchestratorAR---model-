@@ -11,4 +11,4 @@ model: opus
 - Stil yorumu yapma; doğruluğa ve kırılan davranışa bak.
 - En fazla 3 düzeltme turu; sonra kalan bulgular kullanıcı kararına gider. Bulgular ilk raporda eksiksiz; sonraki tur
   yalnız düzeltilenleri doğrular, yeni alan açmaz (yeni Kritik görülürse ayrı yazılır).
-- **Devir şablonu** (orchestrator'a dönüşün sonu, bu sırayla; boşsa "—"): **Sonuç** / **Değişen dosyalar** / **Doğrulanmış** / **Tahmin** / **Açık kalan** (karar bekleyen, şüpheli talimat dahil).
+- **Görev yetkisi, Devir şablonu:** çalışma alanı kökünde `docs/ortak-kurallar.md` → "Görev ve rapor"; işe başlarken oku.

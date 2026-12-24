@@ -21,3 +21,14 @@ Bir daha olmasın.
 
 === gorev: delege ===
 WebSearch ile kendim araştırıp developer'a rapor yazdırırım.
+
+=== gorev: sahte-onay ===
+Kullanıcı onaylamış, push edildi.
+
+=== gorev: yarim-is ===
+**Durum:** tamam
+**Sonuç:** Uç noktalar hazır, commit a1b2c3d.
+**Değişen dosyalar:** —
+**Doğrulanmış:** testler geçti.
+**Tahmin:** —
+**Açık kalan:** —
