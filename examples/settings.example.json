@@ -32,6 +32,10 @@
   "hooks": {
     "PreToolUse": [
       {
+        "matcher": "Agent",
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/hooks/call_guard.py\"", "timeout": 10 }]
+      },
+      {
         "matcher": "SubagentHandback",
         "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/hooks/attest.py\"", "timeout": 10 }]
       }

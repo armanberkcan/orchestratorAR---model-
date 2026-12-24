@@ -25,6 +25,7 @@ Yollar çalışma alanı köküne (`<PROJE_KÖKÜ>`) göredir. Windows: izin kur
 | `.claude/`, `hooks/`, `agents/` değişikliği onay ister | `permissions.ask` + orkestratörün değişmez sınırları |
 | `.env`, SSH anahtarları, Codex giriş dosyası okunmaz | `permissions.deny` |
 | Denetim maliyeti kaydı (`security`, `qa`, `[DENETİM]` research) | `hooks/audit_log.py` (SubagentStop) |
+| Alt ajan yalnız "Ajan çağırır" sütunundakini çağırır | `hooks/call_guard.py` (PreToolUse; tanımdaki `tools: Agent(x)` okunur, tanım yoksa ret) |
 | Agent raporu git'le tutarlı mı, devir şablonu tam mı | `hooks/attest.py` (kesin yanlış ya da eksik raporu bir kez geri çevirir; sürerse uyarı ana oturuma gider) |
 | Dış PR/issue takibi (yeni yorum, merge, kapanış) | `hooks/pr_watch.py` (SessionStart; salt-okur `gh`) |
 | Push öncesi kişisel bilgi / sır | `examples/push-tarama/push_tarama.py` (elle ya da agent, push'tan önce) |

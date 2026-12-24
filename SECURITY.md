@@ -4,7 +4,7 @@
 Açığı herkese açık issue olarak **yazmayın**. GitHub'da deponun **Security** sekmesinden **Report a vulnerability** (Private vulnerability reporting) ile özel bildirim açın. Etkilenen dosya, yeniden üretme adımları ve beklenen/gerçek davranışı ekleyin.
 
 ## Kapsam
-- `hooks/` (denetim kaydı, oturum hatırlatıcı, attest, PR takibi) atlatmaları. Bilinen sınırlar her dosyanın başında yazar; yenileri bildirin. Silme engeli ayrı depodadır: [agent-delete-sentry](https://github.com/armanberkcan/agent-delete-sentry).
+- `hooks/` (denetim kaydı, oturum hatırlatıcı, attest, çağrı izni, PR takibi) atlatmaları. Bilinen sınırlar her dosyanın başında yazar; yenileri bildirin. Silme engeli ayrı depodadır: [agent-delete-sentry](https://github.com/armanberkcan/agent-delete-sentry).
 - Ajan tanımlarında yetki yükseltme: bir ajanın `tools` listesi ya da talimatıyla izin tablosunun ([`docs/izinler.md`](docs/izinler.md)) dışına çıkabilmesi.
 - **Dış talimat / zehirli ders:** web sayfası, dosya ya da araç çıktısındaki metnin `lessons.md`, `skills/` ya da kurallara sızabildiği bir yol.
 - Örnek dosyalarda yanlışlıkla kalmış gizli bilgi ya da kişisel veri.
@@ -15,4 +15,4 @@ Açığı herkese açık issue olarak **yazmayın**. GitHub'da deponun **Securit
 - **Önlem:** bu dosyalar git ile izlenir ve haftalık kontrolde diff gözden geçirilir; ortak kurallar dış talimatın derse dönüşmesini yasaklar. Daha sıkı kontrol isteyen bu iki kuralı `ask` altına taşıyabilir.
 
 ## Not
-Hook'lar referans sürümdür: hata durumunda engellemeden geçer (fail open) ve sandbox değildir. Gerçek koruma için Claude Code izin kuralları ([`examples/settings.example.json`](examples/settings.example.json)) ile birlikte kullanın.
+Hook'lar referans sürümdür: hata durumunda engellemeden geçer (fail open; `call_guard.py` hariç, o reddeder) ve sandbox değildir. Gerçek koruma için Claude Code izin kuralları ([`examples/settings.example.json`](examples/settings.example.json)) ile birlikte kullanın.

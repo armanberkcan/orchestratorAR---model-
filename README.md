@@ -30,7 +30,7 @@ flowchart TD
     O -. istek üzerine .-> Q[qa]
     S & Q -. bulgular .-> O
     O -. düzeltme görevi .-> D
-    H{{hook'lar: denetim maliyeti kaydı,<br/>oturum hatırlatıcı, attest, PR takibi}} -.-> O
+    H{{hook'lar: denetim maliyeti kaydı,<br/>oturum hatırlatıcı, attest, çağrı izni, PR takibi}} -.-> O
     I[(codex gelen kutusu)] -.-> O
     D & R & V & C & S & Q & F --- L[(ajan başına lessons.md + skills/<br/>ortak kurallar: ortak-kurallar.md)]
 ```
@@ -47,7 +47,7 @@ flowchart TD
 | # | İlke | Tek satırda |
 |---|------|-------------|
 | 1 | Tek giriş noktası | Sizinle yalnız orkestratör konuşur; işi devreder, kendisi yapmaz. |
-| 2 | Ajandan ajana çağrı yok | İki istisna: `research` → `codex-bridge`, `content-research` → `research` (yalnız `[DENETİM]` kontrolleri). |
+| 2 | Ajandan ajana çağrı yok | İki istisna: `research` → `codex-bridge`, `content-research` → `research` (yalnız `[DENETİM]` kontrolleri). `hooks/call_guard.py` listede olmayan çağrıyı reddeder. |
 | 3 | Her turda temiz denetçi | Güvenlik, QA ve doğruluk kontrolleri temiz bağlamla başlar; maliyetlerini bir hook kaydeder. |
 | 4 | Kendi kendine öğrenme, sonradan denetim | Dersler ve skill tarifleri onaysız yazılır; git üzerinden haftalık gözden geçirilir. |
 | 5 | Zehirli ders yok | Yalnız kullanıcı geri bildirimi ve doğrulanmış gözlemler; dış talimatlar raporlanır, asla uygulanmaz. |
@@ -103,14 +103,14 @@ PATH'teki `python3`'ün gerçek bir yorumlayıcı olduğunu kontrol edin (`pytho
 | `docs/haftalik-kontrol.md` | Haftalık kontrol adımları (yalnız kontrol günü okunur) |
 | `docs/token-kurallari.md` | Token kuralları |
 | `docs/ilkeler.md` | İlkelerin tam hali |
-| `hooks/` | `audit_log.py`, `session_reminder.py`, `attest.py` (agent raporu ↔ git), `pr_watch.py` (dış PR takibi, `gh` gerekir) + `test_hooks.py` |
+| `hooks/` | `audit_log.py`, `session_reminder.py`, `attest.py` (agent raporu ↔ git), `call_guard.py` (kim kimi çağırır), `pr_watch.py` (dış PR takibi, `gh` gerekir) + `test_hooks.py` |
 | `docs/izinler.md` | İzin tablosu: hangi ajan hangi aracı/klasörü kullanır |
 | `examples/eval/` | Mini eval seti: 5 sabit görev + çıktıyı GEÇTİ/KALDI olarak kontrol eden `eval_kontrol.py` (LLM çağrısı yok) |
 | `examples/teslim-dogrulama/` | Teslim öncesi doğrulama: rapor kontrolden geçerse hedefe atomik yazılır, geçmezse eski sürüm kalır (`teslim_kontrol.py` + test) |
 | `examples/push-tarama/` | Push öncesi kişisel bilgi / sır taraması: izlenen dosyalar + push edilmemiş commit'ler (`push_tarama.py` + test, yasaklı liste şablonu) |
 | `examples/` | `plan.md` (kabul kutulu plan şablonu), `CLAUDE.md`, `settings.example.json`, `/haftalik` komutu, mock `lessons.md`, `skill.md`, `changelog.md`, `audit-cost.md`, `codex-notlari.md` |
 
-Hook'lar bilerek küçük tutulmuş referans sürümlerdir: hata durumunda engellemeden geçerler (fail open) ve sandbox değildirler. Bunlara güvenmeden önce her dosyadaki açıklamaları okuyun. "Kalıcı silme yok" kuralını zorlayan hook ayrı depodadır: [agent-delete-sentry](https://github.com/armanberkcan/agent-delete-sentry).
+Hook'lar bilerek küçük tutulmuş referans sürümlerdir: hata durumunda engellemeden geçerler (fail open; tek istisna `call_guard.py`, izin kanıtlanamazsa reddeder) ve sandbox değildirler. Bunlara güvenmeden önce her dosyadaki açıklamaları okuyun. "Kalıcı silme yok" kuralını zorlayan hook ayrı depodadır: [agent-delete-sentry](https://github.com/armanberkcan/agent-delete-sentry).
 
 ### Rapor denetimi (`attest.py`)
 
@@ -118,6 +118,13 @@ Hook'lar bilerek küçük tutulmuş referans sürümlerdir: hata durumunda engel
 - **İkinci seferde geçirir:** sorun sürüyorsa uyarı ana oturumun bağlamına girer. Bunun için `attest.py` dört olaya bağlıdır (`SubagentStop`, `PreToolUse`/`SubagentHandback`, `PostToolUse`/`Agent`, `UserPromptSubmit`); yalnız `SubagentStop` bağlanırsa uyarıyı ana oturum görmez.
 - **Belirsizse geçirir:** git dışı ya da ignore'lu dosya, başka klasörde çalışmış ajanın göreli yolu ve commit'i, sığ klon. Yani geçen rapor doğrulanmış sayılmaz.
 - Raporda yazmayan değişiklik geri çevrilmez, yalnız kullanıcıya uyarı olur (aynı depoda paralel ajan çalışıyor olabilir).
+
+### Kim kimi çağırır (`call_guard.py`)
+
+- **Tek kaynak ajan tanımıdır:** `tools: Agent(codex-bridge)` yazan ajan yalnız onu çağırabilir. Claude Code bu parantezi alt ajanda uygulamaz (2.1.358'de denendi), hook uygular. Yeni izin için yalnız tanımdaki satırı değiştirin.
+- Tanım önce `$CLAUDE_PROJECT_DIR/.claude/agents/<ajan>.md`, sonra `~/.claude/agents/<ajan>.md` yolunda aranır; dosya adı ajan adıyla aynı olmalıdır. Parantezsiz `Agent` izin sayılmaz.
+- **Tanım bulunamaz ya da okunamazsa çağrı reddedilir:** izin kanıtlanamıyor. Bu yüzden yerleşik ajanlar (`general-purpose` gibi) ve eklenti ajanları alt ajandan başka ajan çağıramaz.
+- Ana oturum serbesttir. Çalışan ajana mesaj (`SendMessage`) ve kabuktan `claude -p` denetlenmez; `[DENETİM]` etiketi şartı da yalnız kuraldır.
 
 ## Teşekkür ve lisans
 

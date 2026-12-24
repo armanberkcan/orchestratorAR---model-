@@ -248,6 +248,44 @@ for kotu in ("a" * 20000, "commit " * 3000, "commit" + " " * 20000, "a-" * 10000
     at.COMMIT.findall(kotu), at.dosyalar(kotu), at.BASKA.search(kotu), at.olmayan_commitler(kotu, [], depo)
 assert time.time() - t0 < 1, "karesel desen"
 
+# --- call_guard ---
+KOK = os.path.dirname(BURA)
+ajanlar = os.path.join(ev, ".claude", "agents")
+import shutil  # noqa: E402
+for ad in ("research", "content-research", "developer", "video"):
+    shutil.copy(os.path.join(KOK, "agents", ad + ".md"), ajanlar)
+open(os.path.join(ajanlar, "liste.md"), "w", encoding="utf-8").write(
+    "---\nname: liste\ntools:\n  - Read\n  - Agent(qa, file-search)\n  # - Agent(security)\ndisallowedTools: Agent(video)\n---\ntools: Agent(developer)\n")
+open(os.path.join(ajanlar, "genis.md"), "w", encoding="utf-8").write("---\nname: genis\ntools: Read, Agent\n---\n")
+proje = tempfile.mkdtemp()
+os.makedirs(os.path.join(proje, ".claude", "agents"))
+open(os.path.join(proje, ".claude", "agents", "video.md"), "w").write("---\ntools: Agent(qa)\n---\n")
+
+
+def cagri(cagiran, hedef, **ek):
+    v = {"hook_event_name": "PreToolUse", "tool_name": "Agent", "tool_input": {"prompt": "x", **({"subagent_type": hedef} if hedef else {})}, **ek}
+    if cagiran is not None:
+        v.update(agent_id="x1", agent_type=cagiran)
+    kod, out, _ = calis("call_guard.py", json.dumps(v), {**env, "CLAUDE_PROJECT_DIR": proje})
+    assert kod == 0, kod
+    if not out:
+        return None
+    h = json.loads(out)["hookSpecificOutput"]
+    assert h["permissionDecision"] == "deny"
+    return h["permissionDecisionReason"]
+
+
+for izinli in (("research", "codex-bridge"), ("content-research", "research"), ("liste", "qa"), ("liste", "file-search"),
+               ("video", "qa"), (None, "developer")):  # video: proje tanımı kullanıcınınkinden önce gelir
+    assert cagri(*izinli) is None, izinli
+assert cagri(None, "qa", agent_type="orchestrator") is None  # `claude --agent` ana oturumu: agent_id yok
+for yasak in (("research", "file-search"), ("content-research", "codex-bridge"), ("developer", "research"), ("liste", "security"),
+              ("liste", "video"), ("liste", "developer"), ("genis", "qa"), ("research", None), ("tanimsiz", "qa"),
+              ("plugin:research", "codex-bridge"), ("../agents/research", "codex-bridge"), ("", "qa")):
+    assert cagri(*yasak), yasak
+assert "`developer`" in cagri("developer", "research") and "`research`" in cagri("developer", "research")
+assert calis("call_guard.py", "bozuk", env)[0] == 2  # okunamayan girdi: reddet
+
 # --- pr_watch (gh çağrısı sahte) ---
 import pr_watch as pw  # noqa: E402
 

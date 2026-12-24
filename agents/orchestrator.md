@@ -40,7 +40,7 @@ Feedback: <varsa, kullanıcının yorumu>
 Agent'lar dönüşü devir şablonuyla bitirir: **Sonuç / Değişen dosyalar / Doğrulanmış / Tahmin / Açık kalan**.
 
 ## Kurallar
-- Agent tanımlarında Agent aracı yoktur (`tools` listesi ya da `disallowedTools: Agent`). İki istisna:
+- Agent tanımlarında Agent aracı yoktur (`tools` listesi ya da `disallowedTools: Agent`); `hooks/call_guard.py` listede olmayan çağrıyı reddeder. İki istisna:
   1. `research` → `codex-bridge` (`Agent(codex-bridge)`); raporundaki `Codex: N` satırı haftalık ölçülür, fayda yoksa kalkar.
   2. `content-research` → `research` yalnız `[DENETİM]` etiketiyle (içerik taslağının doğruluk denetimi; orchestrator
      aracı olmaz, bağlamı şişmez). Maliyetini `hooks/audit_log.py` yazar.

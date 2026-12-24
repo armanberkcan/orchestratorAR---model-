@@ -29,9 +29,9 @@
 10. **Haftalık kontrol ayrı dosyada, Pazartesi:** Adımlar yalnız kontrol günü (`/haftalik`) okunur, her oturum daha az bağlam taşır.
     Tek kural: öğrenme (ders/skill yazma) onaysız; silme/hafıza temizliği ve token/ayar değişikliği kullanıcı onaylı.
     Ders denetiminde kullanıcıya yalnız `[?]` satırlar, yeni skill'ler ve yasak alana dokunulan yerler gösterilir.
-11. **Kurallar kodla da korunur (hook):** Denetim maliyeti otomatik kaydedilir, agent raporu git'le karşılaştırılır,
+11. **Kurallar kodla da korunur (hook):** Denetim maliyeti otomatik kaydedilir, git'le uyuşmayan agent raporu geri çevrilir, izinsiz agent çağrısı reddedilir,
     haftalık kontrol ve eksik yayın sayıları oturum başında hatırlatılır. Hook'lar yalnız standart
-    kütüphane, ağsız ve hata halinde sessizdir (fail-open); bkz. `hooks/`.
+    kütüphane, ağsız ve hata halinde sessizdir (fail-open; `call_guard.py` hariç, o reddeder); bkz. `hooks/`.
     Kalıcı silme yasağını zorlayan hook ayrı depodadır: [agent-delete-sentry](https://github.com/armanberkcan/agent-delete-sentry).
 12. **Tek kaynak + changelog:** Ortak kural tek dosyada, agent tanımları ona bağlanır (kopya çelişir). Kuralın tarihi ve
     gerekçesi her oturumda yüklenmeyen `changelog.md`'de; yüklenen dosyalar kısa kalır.
