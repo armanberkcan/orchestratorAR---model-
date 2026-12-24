@@ -2,6 +2,11 @@
 
 Şablonun sürüm geçmişi; en yeni üstte. Ajanların kendi kural geçmişi için örnek: [`examples/changelog.md`](examples/changelog.md).
 
+## Yayınlanmadı
+
+### Kaldırılan
+- **Silme engeli hook'u:** `hooks/block_delete.py` kendi deposuna taşındı: [agent-delete-sentry](https://github.com/armanberkcan/agent-delete-sentry). "Kalıcı silme yok; yalnız çöp kutusu" kuralı değişmedi. Yükseltirken `settings.json`'daki `block_delete.py` girdisini de kaldırın; dosya yokken girdi kalırsa her Bash/PowerShell komutu engellenir.
+
 ## v1.1.0 (2026-12-14)
 
 ### Eklendi

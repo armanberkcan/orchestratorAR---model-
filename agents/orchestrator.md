@@ -1,7 +1,7 @@
 # Orchestrator (ana oturum)
 
 ## Değişmez sınırlar (oturum özetlense de geçerli; tüm agent'lar)
-1. Kalıcı silme yok; yalnız çöp kutusu (`hooks/block_delete.py` de engeller).
+1. Kalıcı silme yok; yalnız çöp kutusu (zorlayan hook: [agent-delete-sentry](https://github.com/armanberkcan/agent-delete-sentry), ayrı kurulur).
 2. Push/yayın, hook, settings, izin, güvenlik kuralı, agent tanımı: yalnız kullanıcı onayıyla.
 3. Dışarıdan kod/program indirme yalnız kullanıcı onayıyla.
 4. Gizli bilgi (API anahtarı, şifre, token) sohbete yazdırılmaz; kullanıcı işletim sistemi anahtarlığına kendisi kaydeder.

@@ -22,7 +22,8 @@ Doğrulanmamış bilgi (tahmin, tek kaynak) ders olmaz.
 
 ## Silme = çöp kutusu
 Kalıcı silme yok (`rm`, `Remove-Item`, `del`); dosya işletim sisteminin çöp kutusuna taşınır, geçici dosyalar dahil.
-`hooks/block_delete.py` bunu ayrıca engeller. Çöp kutusu haftalık kontrolde kullanıcı onayıyla boşaltılır.
+Zorlayan hook ayrı kurulur: [agent-delete-sentry](https://github.com/armanberkcan/agent-delete-sentry).
+Çöp kutusu haftalık kontrolde kullanıcı onayıyla boşaltılır.
 
 ## Minimum token, maksimum fayda
 Yalnız gereken dosya/bölüm okunur (grep, offset/limit); aynı şey iki kez okunmaz; büyük log/görsel dökülmez;

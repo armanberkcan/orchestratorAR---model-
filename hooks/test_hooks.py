@@ -8,19 +8,6 @@ from datetime import date, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import audit_log as al  # noqa: E402
 import session_reminder as sr  # noqa: E402
-from block_delete import ihlal  # noqa: E402
-
-# --- block_delete ---
-for k in ["rm a.txt", "rm -rf src", "cd x; rm -rf build", "sudo rm -rf /", "/bin/rm a", "rmdir eski",
-          "Remove-Item -Recurse x", "del /q x.txt", "rd /s /q dist", "git rm a.py", "git clean -fd",
-          "find . -name '*.log' -delete", "ls | xargs rm", "[System.IO.File]::Delete('a')", "(Get-Item a).Delete()",
-          "bash -c 'rm -rf x'", 'powershell -Command "Remove-Item x"', "echo hi\nrm x",
-          "[Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile('a','OnlyErrorDialogs','DeletePermanently')"]:
-    assert ihlal(k), f"reddedilmeliydi: {k}"
-for k in ["ls -la", "git status", "git rm --cached secret.env", "git clean -n", "echo rm is a word",
-          "grep -rn 'format' .", "npm run format", "rename a b", "git log --oneline -3",
-          "[Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile('a','OnlyErrorDialogs','SendToRecycleBin')"]:
-    assert not ihlal(k), f"geçmeliydi: {k}"
 
 # --- audit_log ---
 with tempfile.TemporaryDirectory() as d:

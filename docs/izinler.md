@@ -20,7 +20,7 @@ Yollar çalışma alanı köküne (`<PROJE_KÖKÜ>`) göredir. Windows: izin kur
 
 | Kural | Nasıl uygulanır |
 |-------|-----------------|
-| Kalıcı silme yok | `hooks/block_delete.py` (PreToolUse, Bash/PowerShell) |
+| Kalıcı silme yok | [agent-delete-sentry](https://github.com/armanberkcan/agent-delete-sentry) (ayrı kurulur; PreToolUse hook'u) |
 | `git push` onay ister | `permissions.ask` |
 | `.claude/`, `hooks/`, `agents/` değişikliği onay ister | `permissions.ask` + orkestratörün değişmez sınırları |
 | `.env`, SSH anahtarları, Codex giriş dosyası okunmaz | `permissions.deny` |
