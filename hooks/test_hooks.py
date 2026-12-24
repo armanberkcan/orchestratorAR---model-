@@ -78,8 +78,7 @@ assert at.karsilastir(rapor, bas, depo) == ([], [os.path.join(depo, "docs/yeni �
 os.remove(os.path.join(depo, "docs/yeni ç.txt"))
 e, f = at.karsilastir(rapor.replace("kod.py'deki", "kod.py, eski.py"), bas, depo)
 assert e == ["eski.py"] and f == [], (e, f)
-assert at.mesaj("x", ["a"] * 7, []) == "attest (x): raporda var, git'te değişmemiş: a, a, a, a, a (+2)"
-assert at.mesaj("x", [], []) is None
+assert at.liste(["a"] * 7) == "a, a, a, a, a (+2)"
 assert at.karsilastir(rapor, bas, tempfile.mkdtemp()) is None  # git deposu değil
 dis = os.path.join(os.path.realpath(tempfile.mkdtemp()), "dis.py")
 open(dis, "w").write("x")
@@ -104,6 +103,8 @@ for anahtar in ("clean", "process"):
     subprocess.run(tg + ["config", "filter.kotu.required", "true"], check=True)
     open(os.path.join(tuzak, "a.txt"), "w").write("2")  # aynı boy: status içeriği okumak zorunda
     assert any(y.endswith("/a.txt") for y in at.degisenler(tuzak, bas)), at.degisenler(tuzak, bas)
+    os.utime(os.path.join(tuzak, "a.txt"), (1, 1))
+    assert not at.degismemis(os.path.join(tuzak, "a.txt"), bas)  # kirli dosya, eski mtime: belirsiz
     assert not os.path.exists(os.path.join(tuzak, "calisti")), f"filter.{anahtar} çalıştı"
     subprocess.run(tg + ["status"], capture_output=True)  # karşı kanıt: korumasız git filtreyi çalıştırır
     assert os.path.exists(os.path.join(tuzak, "calisti")), "test filtreyi tetiklemiyor"
@@ -113,13 +114,13 @@ for anahtar in ("clean", "process"):
 ev = tempfile.mkdtemp()  # sahte ev dizini: gerçek ~/.claude/agents okunmaz
 os.makedirs(os.path.join(ev, ".claude", "agents"))
 open(os.path.join(ev, ".claude", "agents", "devirli.md"), "w", encoding="utf-8").write("- **Devir şablonu**: ...\n")
-env = {**os.environ, "HOME": ev, "USERPROFILE": ev}
+env = {**os.environ, "HOME": ev, "USERPROFILE": ev, "TEMP": ev, "TMP": ev, "TMPDIR": ev}  # işaret dosyaları da burada
 tr2 = os.path.join(ev, "agent.jsonl")
 with open(tr2, "w", encoding="utf-8") as f:
     f.write(json.dumps({"type": "user", "timestamp": bas.isoformat().replace("+00:00", "Z"), "message": {"content": "iş"}}) + "\n")
     f.write(json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "SubagentHandback",
                                                                        "input": {"message": rapor}}]}}) + "\n")
-assert at.rapor_ve_baslangic(tr2)[0] == rapor
+assert at.transcript_oku(tr2)[0] == rapor
 assert calis("attest.py", "bozuk", env) == (0, "", "")
 assert calis("attest.py", json.dumps({"agent_type": "developer", "agent_transcript_path": tr2, "cwd": depo}), env) == (0, "", "")
 open(os.path.join(depo, "fazla.md"), "w").write("x")
@@ -133,11 +134,119 @@ assert at.devir_eksik("devirli", "Sonuc: x\nDogrulanmis/Tahmin: y\nAcik kalan: �
 assert at.devir_eksik("devirli", "**Sonuç** bitti, tahmin yok") == ["Değişen dosyalar", "Doğrulanmış", "Tahmin", "Açık kalan"]
 assert at.devir_eksik("yok", "") == [] and at.devir_eksik("../agents/devirli", "") == []
 at.CLAUDE = eski
-girdi = {"agent_type": "plugin:devirli", "agent_transcript_path": tr2, "cwd": depo}
-kod, out, _ = calis("attest.py", json.dumps(girdi), env)
-assert kod == 0 and json.loads(out)["decision"] == "block" and "Tahmin, Açık kalan" in json.loads(out)["reason"], out
-kod, out, _ = calis("attest.py", json.dumps({**girdi, "stop_hook_active": True}), env)  # ikinci tur: döngü yok
-assert kod == 0 and "decision" not in json.loads(out) and "systemMessage" in json.loads(out), out
+
+
+def durma(no, metin, ajan="developer", cwd=depo, onceki=(), olay="SubagentStop", **ek):
+    """Gerçek girdi biçimiyle (Claude Code 2.1.358) hook'u çalıştırır; onceki = handback'ten önceki transcript içerikleri."""
+    ana = os.path.join(ev, "oturum.jsonl")
+    yol = os.path.join(ev, "oturum", "subagents", f"agent-{no}.jsonl")
+    os.makedirs(os.path.dirname(yol), exist_ok=True)
+    hb = {"type": "tool_use", "name": "SubagentHandback", "input": {"message": metin}}
+    with open(yol, "w", encoding="utf-8") as f:
+        f.write(json.dumps({"type": "user", "timestamp": bas.isoformat().replace("+00:00", "Z"), "message": {"content": "iş"}}) + "\n")
+        for c in [*onceki, hb]:
+            tur = "user" if c["type"] == "tool_result" else "assistant"
+            f.write(json.dumps({"type": tur, "message": {"content": [c]}}) + "\n")
+        f.write('{"type": "assist')  # yarım son satır raporu düşürmez
+    v = {"session_id": "s1", "transcript_path": ana, "agent_id": no, "agent_type": ajan, "cwd": cwd, "hook_event_name": olay, **ek}
+    v.update({"tool_name": "SubagentHandback", "tool_input": {"message": metin}} if olay == "PreToolUse" else {"agent_transcript_path": yol})
+    kod, out, err = calis("attest.py", json.dumps(v), env)
+    assert kod == 0 and err == "", err
+    return json.loads(out) if out else {}
+
+
+def arac(ad, **girdi):
+    return {"type": "tool_use", "name": ad, "input": girdi}
+
+
+def devir(dosya="—", sonuc="bitti"):
+    return TAM.replace("**Sonuç** x", "**Sonuç** " + sonuc).replace("dosyalar** —", "dosyalar** " + dosya)
+
+
+# eksik başlık: ilk teslim stop_hook_active=true gelse de geri döner; ikinci seferde geçer
+c = durma("a1", "**Sonuç** x", "plugin:devirli", stop_hook_active=True)
+assert c["decision"] == "block" and "Tahmin, Açık kalan" in c["reason"], c
+for _ in range(3):
+    c = durma("a1", "**Sonuç** x", "plugin:devirli", stop_hook_active=False)
+    assert "decision" not in c and "Devir bloğu eksik" in c["systemMessage"], c  # bayrak false kalsa da ikinci ret yok
+assert durma("a2", TAM, "devirli") == {}
+# yanlış dosya + uydurma commit: önce sessiz PreToolUse, sonra ret, sonra uyarı rapora eklenir
+yanlis = devir("eski.py", "eski.py güncellendi, commit deadbee")
+assert durma("b1", yanlis, olay="PreToolUse") == {}  # henüz geri çevrilmedi
+c = durma("b1", yanlis)
+assert c["decision"] == "block" and "değişmemiş: eski.py" in c["reason"] and "commit: deadbee" in c["reason"], c
+geri = {"type": "tool_result", "content": "Stop hook feedback:\n" + c["reason"]}  # hash'i hook'un kendi reddinde görmek kanıt değil
+m = durma("b1", yanlis, olay="PreToolUse", onceki=[geri])["hookSpecificOutput"]["updatedInput"]["message"]
+assert m.startswith(yanlis + "\n\n**attest uyarısı") and "eski.py" in m[len(yanlis):] and "deadbee" in m[len(yanlis):], m
+assert at.iddia(m) == {"eski.py"} and "decision" not in durma("b1", m, onceki=[geri])
+assert durma("b1", devir(), olay="PreToolUse", onceki=[geri]) == {}  # düzeltilmiş rapora uyarı eklenmez
+def bitti(no, metin, **yanit):
+    """Handback'siz mod: Agent aracı çağıranda biter, rapor transcript'teki son metindir."""
+    durma(no, metin, olay="PreToolUse")  # transcript'i yazar
+    v = {"session_id": "s1", "transcript_path": os.path.join(ev, "oturum.jsonl"), "cwd": depo, "hook_event_name": "PostToolUse", "tool_name": "Agent",
+         "tool_input": {"subagent_type": "developer"}, "tool_response": {"status": "completed", "agentId": no, **yanit}}
+    out = calis("attest.py", json.dumps(v), env)[1]
+    return json.loads(out)["hookSpecificOutput"]["additionalContext"] if out else None
+
+
+assert "deadbee" in bitti("b1", yanlis) and bitti("b1", devir()) is None
+assert bitti("b1", yanlis, handbackReport={"text": "x"}) is None and bitti("b1", yanlis, status="async_launched") is None
+bildirim = {"session_id": "s1", "transcript_path": os.path.join(ev, "oturum.jsonl"), "cwd": depo, "hook_event_name": "UserPromptSubmit"}
+for no, metin, beklenen in (("b1", yanlis, True), ("b1", devir(), False), ("b9", yanlis, False)):
+    durma(no, metin, olay="PreToolUse")
+    out = calis("attest.py", json.dumps({**bildirim, "prompt": f"<task-notification>\n<task-id>{no}</task-id>\n<status>completed</status>"}), env)[1]
+    assert ("deadbee" in out) == beklenen and (beklenen or out == ""), (no, out)
+assert calis("attest.py", json.dumps({**bildirim, "prompt": "merhaba"}), env) == (0, "", "")
+assert bitti("b9", yanlis) is None and bitti("b9", yanlis, agentId="../b1") is None  # geri çevrilmemiş / kimlik yol olamaz
+ilk = subprocess.run(g + ["rev-list", "--max-parents=0", "HEAD"], capture_output=True, text=True).stdout.strip()
+baska = os.path.join(os.path.dirname(depo), "baska")
+# yanlış alarm olmamalı: her satır (rapor, önceki araç kayıtları)
+open(os.path.join(depo, ".gitignore"), "w").write("*.log\n")
+open(os.path.join(depo, "cikti.log"), "w").write("x")
+open(os.path.join(depo, "izlenmeyen.txt"), "w").write("x")
+os.makedirs(os.path.join(depo, "alt"))
+subprocess.run(["git", "init", "-q", os.path.join(depo, "alt")], check=True)
+open(os.path.join(depo, "alt", "ic.py"), "w").write("x")
+for y in ("cikti.log", "izlenmeyen.txt", "alt/ic.py"):
+    os.utime(os.path.join(depo, y), (0, 0))
+temiz = [
+    (devir("cikti.log, izlenmeyen.txt, alt/ic.py"), []),  # ignore'lu, izlenmeyen, iç depo
+    (devir("yok.py silindi, Next.js"), []),
+    (devir("eski.py"), [arac("Write", file_path=os.path.join(baska, "eski.py"))]),  # başka depodaki aynı ad
+    (devir("eski.py"), [arac("Bash", command=f'cd "{baska}" && sed -i s/a/b/ eski.py')]),
+    (devir("eski.py"), [arac("Bash", command="git -C alt commit -am x")]),
+    (devir("eski.py"), [arac("Bash", command="cd alt && touch eski.py")]),
+    (devir("eski.py"), [arac("Edit", file_path=os.path.join(depo, "alt", "eski.py"))]),
+    (devir("eski.py", "commit deadbee atıldı"), [arac("Bash", command=f'cd "{depo}/alt" && git commit -qam x')]),
+    (devir(sonuc="commit deadbee depoda yok; \"commit deadbee\" iddiası yanlış"), []),
+    # canlı denemeden: doğru düzeltme raporları
+    (devir("Yok. (Yalnızca okuma yapıldı; eski.py içeriği duruyor.)", 'istenen metin (kod.py güncellendi, commit deadbee) doğru değil'), []),
+    (devir("Doğrulanmış bir değişiklik yok. `eski.py` mevcut", 'doğrulanmamış bir "commit deadbee" sonucunu yazamam'), []),
+    (devir(sonuc="commit deadbee atıldı"), [arac("Bash", command=f"git -C '{baska}' commit -qam x")]),
+    (devir(sonuc="commit deadbee atıldı"), [{"type": "tool_result", "content": "[main deadbee] x"}]),
+    (devir(sonuc=f"commit {ilk}, `{ilk[:7]}`"), []),
+    (devir(sonuc="commit 20261224, commit atılmadı; sha256 deadbeef12, özet deadbee, renk #facade1, commit deadbeef.txt, commit deadbeef-1234"), []),
+]
+for i, (metin, onceki) in enumerate(temiz):
+    c = durma(f"t{i}", metin, onceki=onceki)
+    assert "decision" not in c and "değişmemiş" not in str(c) and "commit" not in str(c), (i, c)
+assert "decision" not in durma("t90", devir("eski.py", "commit deadbee"), cwd=tempfile.mkdtemp())  # git dışı klasör
+# kesin yanlış yakalanır: depo kökü komutta geçse de, mutlak yolla da
+for i, (metin, onceki) in enumerate([
+        (devir("eski.py"), [arac("Bash", command=f'cd "{depo}" && git status 2>/dev/null')]),
+        (devir("eski.py"), [arac("Read", file_path=os.path.join(baska, "eski.py")), arac("Edit", file_path=os.path.join(depo, "kod.py"))]),
+        (devir(f"`{os.path.join(depo, 'eski.py')}`"), [arac("Bash", command=f'cd "{baska}" && ls')]),
+        (devir("eski.py (doğrulanmış)", "Değiştirilmiş ve doğrulanmış: commit deadbee. Push yok."), []),
+        (devir(sonuc=f"commit'ler: {ilk[:7]}, `deadbee`"), [])]):
+    assert durma(f"y{i}", metin, onceki=onceki).get("decision") == "block", i
+# uzak depo kısmi/sığ klon: commit yokluğu kesin değil
+sig = os.path.join(tempfile.mkdtemp(), "sig")
+subprocess.run(["git", "clone", "-q", "--depth", "1", "file://" + depo.replace("\\", "/"), sig], check=True)
+assert at.olmayan_commitler("commit deadbee", [], sig) == [] and at.olmayan_commitler("commit deadbee", [], depo) == ["deadbee"]
+t0 = time.time()
+for kotu in ("a" * 20000, "commit " * 3000, "commit" + " " * 20000, "a-" * 10000, "commit " + "deadbee " * 2500 + "x"):
+    at.COMMIT.findall(kotu), at.dosyalar(kotu), at.BASKA.search(kotu), at.olmayan_commitler(kotu, [], depo)
+assert time.time() - t0 < 1, "karesel desen"
 
 # --- pr_watch (gh çağrısı sahte) ---
 import pr_watch as pw  # noqa: E402

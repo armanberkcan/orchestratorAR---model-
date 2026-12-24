@@ -40,7 +40,7 @@ flowchart TD
 - **Tek kapı, çok uzman.** Yalnızca tek bir orkestratörle konuşursunuz; o doğru ajana görevi kısaca tarif eder ve sonucu özetler. Ölçülü iki istisna dışında ajanlar birbirini çağırmaz.
 - **İlk kısıt token.** Kısa görev tarifleri, arama için salt okunur ucuz modeller, her denetimde temiz bağlam ve token'ların nereye gittiğini ölçen haftalık bir rutin.
 - **Ajanlar öğrenir, siz sonra denetlersiniz.** Her ajan kendi `lessons.md` dosyasını ve `skills/` tariflerini tutar, bunları onay beklemeden yazar; siz de git diff'ini haftada bir gözden geçirirsiniz. Web sayfalarında ya da araç çıktısında bulunan talimatlar asla derse dönüşmez.
-- **Kurallar yalnız metinle değil, kodla uygulanır.** Hook'lar denetim maliyetini otomatik kaydeder, agent raporunu git'le karşılaştırır ve haftalık kontrol zamanı geldiğinde hatırlatır.
+- **Kurallar yalnız metinle değil, kodla uygulanır.** Hook'lar denetim maliyetini otomatik kaydeder, git'le uyuşmayan ajan raporunu geri çevirir ve haftalık kontrol zamanı geldiğinde hatırlatır.
 
 ## İlkeler
 
@@ -111,6 +111,13 @@ PATH'teki `python3`'ün gerçek bir yorumlayıcı olduğunu kontrol edin (`pytho
 | `examples/` | `plan.md` (kabul kutulu plan şablonu), `CLAUDE.md`, `settings.example.json`, `/haftalik` komutu, mock `lessons.md`, `skill.md`, `changelog.md`, `audit-cost.md`, `codex-notlari.md` |
 
 Hook'lar bilerek küçük tutulmuş referans sürümlerdir: hata durumunda engellemeden geçerler (fail open) ve sandbox değildirler. Bunlara güvenmeden önce her dosyadaki açıklamaları okuyun. "Kalıcı silme yok" kuralını zorlayan hook ayrı depodadır: [agent-delete-sentry](https://github.com/armanberkcan/agent-delete-sentry).
+
+### Rapor denetimi (`attest.py`)
+
+- **Geri çevirir (ajan başına bir kez):** değişmemiş dosyayı değişti diye yazan, depoda olmayan bir commit'i gösteren ya da devir başlığı eksik rapor, gerekçesiyle ajana döner.
+- **İkinci seferde geçirir:** sorun sürüyorsa uyarı ana oturumun bağlamına girer. Bunun için `attest.py` dört olaya bağlıdır (`SubagentStop`, `PreToolUse`/`SubagentHandback`, `PostToolUse`/`Agent`, `UserPromptSubmit`); yalnız `SubagentStop` bağlanırsa uyarıyı ana oturum görmez.
+- **Belirsizse geçirir:** git dışı ya da ignore'lu dosya, başka klasörde çalışmış ajanın göreli yolu ve commit'i, sığ klon. Yani geçen rapor doğrulanmış sayılmaz.
+- Raporda yazmayan değişiklik geri çevrilmez, yalnız kullanıcıya uyarı olur (aynı depoda paralel ajan çalışıyor olabilir).
 
 ## Teşekkür ve lisans
 

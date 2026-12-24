@@ -58,8 +58,9 @@ Agent'lar dönüşü devir şablonuyla bitirir: **Sonuç / Değişen dosyalar / 
   [`docs/pipeline.md`](../docs/pipeline.md)). Kritik/Yüksek ya da tarama bulgusu varsa push yok; push yine kullanıcı onayıyla.
 - **Kaçan bulgu:** Kullanıcının bulduğu hatayı `findings.md`'ye `Bulan = Kullanıcı` ile yaz; kök nedeni (hangi agent neden
   kaçırdı) çıkar, o agent'ın `lessons.md`'sine ve kontrol listesine birer madde ekle.
-- **Rapor doğrulaması:** `hooks/attest.py` (SubagentStop) agent raporundaki `Değişen dosyalar` ile git'teki değişikliği
-  karşılaştırır, fark varsa kullanıcıya uyarı gösterir; devir şablonu eksik rapor agent'a bir kez geri gönderilir.
+- **Rapor doğrulaması:** `hooks/attest.py` git'te değişmemiş dosya, depoda olmayan commit ya da eksik devir başlığı
+  yazan raporu agent'a bir kez geri çevirir. Raporla gelen `attest uyarısı` sorunun sürdüğünü gösterir: iddiayı kendin kontrol et.
+  Uyarı olmaması doğrulandı demek değildir (belirsiz iddia geçer).
 - **Doğru agent:** Tarama/veri toplama `research`'ün; pahalı agent'a verilmez. Video konusu önce `content-research`'ten
   gelir, `video` yalnız senaryo yazar.
 - **Doğrulanmış / tahmin:** Görevde raporun kontrol edilen bilgiyle tahmini ayırmasını iste; doğrulanmamış bilgi

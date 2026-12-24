@@ -4,6 +4,9 @@
 
 ## Yayınlanmadı
 
+### Değişen
+- **Rapor doğrulama hook'u geri çeviriyor:** [`hooks/attest.py`](hooks/attest.py) git'te değişmemiş dosyayı değişti diye yazan ya da depoda olmayan commit gösteren raporu da agent'a bir kez geri çevirir (önceden yalnız kullanıcıya uyarıydı). Sorun sürerse uyarı artık ana oturuma ulaşır. "Bir kez" sayımı `stop_hook_active` yerine işaret dosyasıyla yapılır; ilk teslimi bu bayrakla gelen eksik rapor kaçmaz. Yükseltirken `settings.json`'a üç yeni bağlantıyı ekleyin (`PreToolUse`/`SubagentHandback`, `PostToolUse`/`Agent`, `UserPromptSubmit`; bkz. [`examples/settings.example.json`](examples/settings.example.json)).
+
 ### Kaldırılan
 - **Silme engeli hook'u:** `hooks/block_delete.py` kendi deposuna taşındı: [agent-delete-sentry](https://github.com/armanberkcan/agent-delete-sentry). "Kalıcı silme yok; yalnız çöp kutusu" kuralı değişmedi. Yükseltirken `settings.json`'daki `block_delete.py` girdisini de kaldırın; dosya yokken girdi kalırsa her Bash/PowerShell komutu engellenir.
 
