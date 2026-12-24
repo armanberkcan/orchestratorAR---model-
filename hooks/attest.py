@@ -11,6 +11,7 @@ raporun sonuna ekler, diğer modlarda (handback yok) PostToolUse(Agent), arka pl
 (SubagentStop çıktısı ana oturuma gitmez: block alt ajana, `systemMessage` yalnız kullanıcıya gider.)
 "Bir kez" sayımı geçici klasördeki işaret dosyasıdır. `stop_hook_active` kullanılmaz: raporunu düz metinle bitirip
 SubagentHandback'e yönlendirilen ajanın ilk gerçek teslimi de `true` gelir. İşaret yazılamazsa ret yok, döngü olmaz.
+Sınır: geçici klasöre yazabilen süreç işareti önceden koyup ilk reddi atlatabilir.
 Belirsiz iddia geçer: git dışı/ignore'lu dosya, başka klasörde çalışan ajanın göreli yolu ve commit'i, araç çıktısında görülmüş commit.
 Değişip raporda olmayan dosya yalnız kullanıcıya uyarıdır (aynı depoda paralel ajan olabilir).
 Her hata sessiz (exit 0, fail-open). Ağ yok; yalnız `git` okuma komutları çalışır, yalnız cwd ya da ~/.claude altındaki depoda
@@ -148,6 +149,20 @@ def icinde(yol, cwd):
     return any(alt(p, k) and alt(os.path.realpath(p), k) for k in (cwd, CLAUDE))
 
 
+def depo_koku(dizin, cwd):
+    """Dizinin git kökü; cwd'nin deposu (`.git`'in durduğu üst klasör) ya da ~/.claude dışındaysa None: core.worktree dışarıyı gösterebilir."""
+    k = os.path.isdir(dizin) and git(dizin, "rev-parse", "--show-toplevel")
+    if not k:
+        return None
+    sinir = os.path.realpath(cwd)
+    while not os.path.exists(os.path.join(sinir, ".git")):
+        if os.path.dirname(sinir) == sinir:
+            sinir = cwd
+            break
+        sinir = os.path.dirname(sinir)
+    return k.strip() if icinde(k.strip(), sinir) else None
+
+
 def degismemis(yol, bas):
     """Dosya kesin değişmemiş mi: diskte dokunulmamış, izleniyor, temiz, başlangıçtan beri commit'i yok. Git hatası = belirsiz = False."""
     if os.path.getmtime(yol) >= bas.timestamp():
@@ -187,9 +202,9 @@ def karsilastir(rapor, bas, cwd, iz=""):
         return None
     kokler = set()
     for d in [cwd] + [os.path.dirname(a) for a in adlar if os.path.isabs(a)]:
-        k = os.path.isdir(d) and git(d, "rev-parse", "--show-toplevel")
+        k = depo_koku(d, cwd)
         if k:
-            kokler.add(k.strip())
+            kokler.add(k)
     if not kokler:
         return None
     degisen = set().union(*(degisenler(k, bas) for k in kokler))
@@ -201,7 +216,7 @@ def karsilastir(rapor, bas, cwd, iz=""):
         # Yalnız diskte bulunan yol sayılır: "Next.js" gibi dosya olmayan sözcükler ve silinen dosya sessiz geçer.
         tam = os.path.join(cwd, a)
         belirsiz = not os.path.isabs(a) and (baska or "/" + a in iz.replace("\0/" + a, ""))  # ikincisi: içteki klasörde aynı ad
-        if len(eksik) < 2 * ENCOK and not belirsiz and os.path.isfile(tam) and degismemis(tam, bas):
+        if len(eksik) < 2 * ENCOK and not belirsiz and os.path.isfile(tam) and depo_koku(os.path.dirname(tam), cwd) and degismemis(tam, bas):
             eksik.append(a)
     fazla = sorted(d for d in degisen if not any(eslesir(d, a) for a in adlar) and not d.lower().endswith(HOOK_YAZAR))
     return eksik, fazla
@@ -270,8 +285,10 @@ def ikinci_teslim(veri, olay):
         yol = isaret(veri.get("session_id"), no)
         if not re.fullmatch(r"[\w-]+", no) or not os.path.exists(yol):
             continue  # henüz geri çevrilmedi: karar SubagentStop'ta
-        with open(yol, encoding="utf-8") as f:
-            ajan = f.read()
+        with open(yol, encoding="utf-8", errors="replace") as f:
+            ajan = f.read(65)
+        if not re.fullmatch(r"[\w-]{1,64}", ajan):  # geçici dosyaya başkası da yazabilir: serbest metin ana oturuma girmesin
+            ajan = "?"
         rapor, *kayit = transcript_oku(os.path.join(os.path.splitext(veri["transcript_path"])[0], "subagents", f"agent-{no}.jsonl"))
         sorun, _ = incele(ajan, girdi["message"] if olay == "PreToolUse" else rapor, *kayit, veri.get("cwd") or os.getcwd())
         if sorun:

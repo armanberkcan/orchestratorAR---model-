@@ -90,8 +90,8 @@ Gerekçelerin tamamı: [`docs/ilkeler.md`](docs/ilkeler.md). Ajan başına araç
 5. **Her ajana bir hafıza verin.** `$WS/<agent>/lessons.md` dosyasını oluşturun ([`examples/lessons.md`](examples/lessons.md) ile başlayabilirsiniz), ajan tanımını bu dosyaya yönlendirin ve onaysız öğrenmenin geri alınabilir kalması için çalışma alanında `git init` çalıştırın.
 6. **Uyarlayın:** Her ajandaki `model` ve `tools` alanlarını planınıza göre ayarlayın. Yeni ajanlara açık bir `tools` listesi ya da `disallowedTools: Agent` verin.
 
-Windows: Yukarıdaki komutlar için Git Bash kullanın ya da `settings.json` içinde `python3` yerine `py -3` yazın.
-PATH'teki `python3`'ün gerçek bir yorumlayıcı olduğunu kontrol edin (`python3 --version`); Windows'ta bu, Microsoft Store kısayolu olabilir: sessizce hiçbir şey yapmaz ve hook'lar devre dışı kalır.
+Windows: Komutlar için Git Bash kullanın; `python3` Microsoft Store kısayolu olabilir (hook'lar sessizce devre dışı kalır), bu yüzden `settings.json`'da ve komutlarda `py -3` yazın.
+Sıra önemli: önce hook dosyasını kopyalayın, sonra `settings.json` girdisini ekleyin; dosyası olmayan girdi ajan çağrılarını ve mesajları engelleyebilir.
 
 ## Depo yapısı
 
@@ -117,13 +117,15 @@ Hook'lar bilerek küçük tutulmuş referans sürümlerdir: hata durumunda engel
 - **Geri çevirir (ajan başına bir kez):** değişmemiş dosyayı değişti diye yazan, depoda olmayan bir commit'i gösteren ya da devir başlığı eksik rapor, gerekçesiyle ajana döner.
 - **İkinci seferde geçirir:** sorun sürüyorsa uyarı ana oturumun bağlamına girer. Bunun için `attest.py` dört olaya bağlıdır (`SubagentStop`, `PreToolUse`/`SubagentHandback`, `PostToolUse`/`Agent`, `UserPromptSubmit`); yalnız `SubagentStop` bağlanırsa uyarıyı ana oturum görmez.
 - **Belirsizse geçirir:** git dışı ya da ignore'lu dosya, başka klasörde çalışmış ajanın göreli yolu ve commit'i, sığ klon. Yani geçen rapor doğrulanmış sayılmaz.
+- **Sınır:** "bir kez" kaydı geçici klasördeki bir işaret dosyasıdır; oraya yazabilen süreç işareti önceden koyarak ilk reddi atlatabilir.
 - Raporda yazmayan değişiklik geri çevrilmez, yalnız kullanıcıya uyarı olur (aynı depoda paralel ajan çalışıyor olabilir).
 
 ### Kim kimi çağırır (`call_guard.py`)
 
 - **Tek kaynak ajan tanımıdır:** `tools: Agent(codex-bridge)` yazan ajan yalnız onu çağırabilir. Claude Code bu parantezi alt ajanda uygulamaz (2.1.358'de denendi), hook uygular. Yeni izin için yalnız tanımdaki satırı değiştirin.
-- Tanım önce `$CLAUDE_PROJECT_DIR/.claude/agents/<ajan>.md`, sonra `~/.claude/agents/<ajan>.md` yolunda aranır; dosya adı ajan adıyla aynı olmalıdır. Parantezsiz `Agent` izin sayılmaz.
+- Tanım önce `$CLAUDE_PROJECT_DIR/.claude/agents/<ajan>.md`, sonra `~/.claude/agents/<ajan>.md` yolunda aranır; dosya adı ve `name:` alanı ajan adıyla aynı olmalıdır, yoksa çağrı reddedilir. Parantezsiz `Agent` izin sayılmaz.
 - **Tanım bulunamaz ya da okunamazsa çağrı reddedilir:** izin kanıtlanamıyor. Bu yüzden yerleşik ajanlar (`general-purpose` gibi) ve eklenti ajanları alt ajandan başka ajan çağıramaz.
+- **Sınır:** projedeki tanım kullanıcınınkini ezer; `.claude/agents` klasörlerine yazabilen ajan (kabuktan da) kendi iznini genişletebilir. Örnek ayar proje `.claude/**` düzenlemesini onaya bağlar; kabuk yazımını ve `~/.claude/agents`'ı kapsamaz.
 - Ana oturum serbesttir. Çalışan ajana mesaj (`SendMessage`) ve kabuktan `claude -p` denetlenmez; `[DENETİM]` etiketi şartı da yalnız kuraldır.
 
 ## Teşekkür ve lisans
